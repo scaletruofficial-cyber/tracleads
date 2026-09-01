@@ -10,33 +10,153 @@
 
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
+import { Route as WorkspaceRouteImport } from './routes/_workspace'
+import { Route as WorkspaceCalendarRouteImport } from './routes/_workspace.calendar'
+import { Route as WorkspaceCompaniesRouteImport } from './routes/_workspace.companies'
+import { Route as WorkspaceContactsRouteImport } from './routes/_workspace.contacts'
+import { Route as WorkspaceDashboardRouteImport } from './routes/_workspace.dashboard'
+import { Route as WorkspaceDealsRouteImport } from './routes/_workspace.deals'
+import { Route as WorkspaceLeadsRouteImport } from './routes/_workspace.leads'
+import { Route as WorkspaceReportsRouteImport } from './routes/_workspace.reports'
+import { Route as WorkspaceTasksRouteImport } from './routes/_workspace.tasks'
+import { Route as WorkspaceTeamRouteImport } from './routes/_workspace.team'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
   path: '/',
   getParentRoute: () => rootRouteImport,
 } as any)
+const WorkspaceRoute = WorkspaceRouteImport.update({
+  id: '/_workspace',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const WorkspaceCalendarRoute = WorkspaceCalendarRouteImport.update({
+  id: '/calendar',
+  path: '/calendar',
+  getParentRoute: () => WorkspaceRoute,
+} as any)
+const WorkspaceCompaniesRoute = WorkspaceCompaniesRouteImport.update({
+  id: '/companies',
+  path: '/companies',
+  getParentRoute: () => WorkspaceRoute,
+} as any)
+const WorkspaceContactsRoute = WorkspaceContactsRouteImport.update({
+  id: '/contacts',
+  path: '/contacts',
+  getParentRoute: () => WorkspaceRoute,
+} as any)
+const WorkspaceDashboardRoute = WorkspaceDashboardRouteImport.update({
+  id: '/dashboard',
+  path: '/dashboard',
+  getParentRoute: () => WorkspaceRoute,
+} as any)
+const WorkspaceDealsRoute = WorkspaceDealsRouteImport.update({
+  id: '/deals',
+  path: '/deals',
+  getParentRoute: () => WorkspaceRoute,
+} as any)
+const WorkspaceLeadsRoute = WorkspaceLeadsRouteImport.update({
+  id: '/leads',
+  path: '/leads',
+  getParentRoute: () => WorkspaceRoute,
+} as any)
+const WorkspaceReportsRoute = WorkspaceReportsRouteImport.update({
+  id: '/reports',
+  path: '/reports',
+  getParentRoute: () => WorkspaceRoute,
+} as any)
+const WorkspaceTasksRoute = WorkspaceTasksRouteImport.update({
+  id: '/tasks',
+  path: '/tasks',
+  getParentRoute: () => WorkspaceRoute,
+} as any)
+const WorkspaceTeamRoute = WorkspaceTeamRouteImport.update({
+  id: '/team',
+  path: '/team',
+  getParentRoute: () => WorkspaceRoute,
+} as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
+  '/calendar': typeof WorkspaceCalendarRoute
+  '/companies': typeof WorkspaceCompaniesRoute
+  '/contacts': typeof WorkspaceContactsRoute
+  '/dashboard': typeof WorkspaceDashboardRoute
+  '/deals': typeof WorkspaceDealsRoute
+  '/leads': typeof WorkspaceLeadsRoute
+  '/reports': typeof WorkspaceReportsRoute
+  '/tasks': typeof WorkspaceTasksRoute
+  '/team': typeof WorkspaceTeamRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
+  '/calendar': typeof WorkspaceCalendarRoute
+  '/companies': typeof WorkspaceCompaniesRoute
+  '/contacts': typeof WorkspaceContactsRoute
+  '/dashboard': typeof WorkspaceDashboardRoute
+  '/deals': typeof WorkspaceDealsRoute
+  '/leads': typeof WorkspaceLeadsRoute
+  '/reports': typeof WorkspaceReportsRoute
+  '/tasks': typeof WorkspaceTasksRoute
+  '/team': typeof WorkspaceTeamRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
+  '/_workspace': typeof WorkspaceRouteWithChildren
+  '/_workspace/calendar': typeof WorkspaceCalendarRoute
+  '/_workspace/companies': typeof WorkspaceCompaniesRoute
+  '/_workspace/contacts': typeof WorkspaceContactsRoute
+  '/_workspace/dashboard': typeof WorkspaceDashboardRoute
+  '/_workspace/deals': typeof WorkspaceDealsRoute
+  '/_workspace/leads': typeof WorkspaceLeadsRoute
+  '/_workspace/reports': typeof WorkspaceReportsRoute
+  '/_workspace/tasks': typeof WorkspaceTasksRoute
+  '/_workspace/team': typeof WorkspaceTeamRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
-  fullPaths: '/'
+  fullPaths:
+    | '/'
+    | '/calendar'
+    | '/companies'
+    | '/contacts'
+    | '/dashboard'
+    | '/deals'
+    | '/leads'
+    | '/reports'
+    | '/tasks'
+    | '/team'
   fileRoutesByTo: FileRoutesByTo
-  to: '/'
-  id: '__root__' | '/'
+  to:
+    | '/'
+    | '/calendar'
+    | '/companies'
+    | '/contacts'
+    | '/dashboard'
+    | '/deals'
+    | '/leads'
+    | '/reports'
+    | '/tasks'
+    | '/team'
+  id:
+    | '__root__'
+    | '/'
+    | '/_workspace'
+    | '/_workspace/calendar'
+    | '/_workspace/companies'
+    | '/_workspace/contacts'
+    | '/_workspace/dashboard'
+    | '/_workspace/deals'
+    | '/_workspace/leads'
+    | '/_workspace/reports'
+    | '/_workspace/tasks'
+    | '/_workspace/team'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
+  WorkspaceRoute: typeof WorkspaceRouteWithChildren
 }
 
 declare module '@tanstack/react-router' {
@@ -48,11 +168,110 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof IndexRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/_workspace': {
+      id: '/_workspace'
+      path: ''
+      fullPath: '/'
+      preLoaderRoute: typeof WorkspaceRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/_workspace/calendar': {
+      id: '/_workspace/calendar'
+      path: '/calendar'
+      fullPath: '/calendar'
+      preLoaderRoute: typeof WorkspaceCalendarRouteImport
+      parentRoute: typeof WorkspaceRoute
+    }
+    '/_workspace/companies': {
+      id: '/_workspace/companies'
+      path: '/companies'
+      fullPath: '/companies'
+      preLoaderRoute: typeof WorkspaceCompaniesRouteImport
+      parentRoute: typeof WorkspaceRoute
+    }
+    '/_workspace/contacts': {
+      id: '/_workspace/contacts'
+      path: '/contacts'
+      fullPath: '/contacts'
+      preLoaderRoute: typeof WorkspaceContactsRouteImport
+      parentRoute: typeof WorkspaceRoute
+    }
+    '/_workspace/dashboard': {
+      id: '/_workspace/dashboard'
+      path: '/dashboard'
+      fullPath: '/dashboard'
+      preLoaderRoute: typeof WorkspaceDashboardRouteImport
+      parentRoute: typeof WorkspaceRoute
+    }
+    '/_workspace/deals': {
+      id: '/_workspace/deals'
+      path: '/deals'
+      fullPath: '/deals'
+      preLoaderRoute: typeof WorkspaceDealsRouteImport
+      parentRoute: typeof WorkspaceRoute
+    }
+    '/_workspace/leads': {
+      id: '/_workspace/leads'
+      path: '/leads'
+      fullPath: '/leads'
+      preLoaderRoute: typeof WorkspaceLeadsRouteImport
+      parentRoute: typeof WorkspaceRoute
+    }
+    '/_workspace/reports': {
+      id: '/_workspace/reports'
+      path: '/reports'
+      fullPath: '/reports'
+      preLoaderRoute: typeof WorkspaceReportsRouteImport
+      parentRoute: typeof WorkspaceRoute
+    }
+    '/_workspace/tasks': {
+      id: '/_workspace/tasks'
+      path: '/tasks'
+      fullPath: '/tasks'
+      preLoaderRoute: typeof WorkspaceTasksRouteImport
+      parentRoute: typeof WorkspaceRoute
+    }
+    '/_workspace/team': {
+      id: '/_workspace/team'
+      path: '/team'
+      fullPath: '/team'
+      preLoaderRoute: typeof WorkspaceTeamRouteImport
+      parentRoute: typeof WorkspaceRoute
+    }
   }
 }
 
+interface WorkspaceRouteChildren {
+  WorkspaceCalendarRoute: typeof WorkspaceCalendarRoute
+  WorkspaceCompaniesRoute: typeof WorkspaceCompaniesRoute
+  WorkspaceContactsRoute: typeof WorkspaceContactsRoute
+  WorkspaceDashboardRoute: typeof WorkspaceDashboardRoute
+  WorkspaceDealsRoute: typeof WorkspaceDealsRoute
+  WorkspaceLeadsRoute: typeof WorkspaceLeadsRoute
+  WorkspaceReportsRoute: typeof WorkspaceReportsRoute
+  WorkspaceTasksRoute: typeof WorkspaceTasksRoute
+  WorkspaceTeamRoute: typeof WorkspaceTeamRoute
+}
+
+const WorkspaceRouteChildren: WorkspaceRouteChildren = {
+  WorkspaceCalendarRoute: WorkspaceCalendarRoute,
+  WorkspaceCompaniesRoute: WorkspaceCompaniesRoute,
+  WorkspaceContactsRoute: WorkspaceContactsRoute,
+  WorkspaceDashboardRoute: WorkspaceDashboardRoute,
+  WorkspaceDealsRoute: WorkspaceDealsRoute,
+  WorkspaceLeadsRoute: WorkspaceLeadsRoute,
+  WorkspaceReportsRoute: WorkspaceReportsRoute,
+  WorkspaceTasksRoute: WorkspaceTasksRoute,
+  WorkspaceTeamRoute: WorkspaceTeamRoute,
+}
+
+const WorkspaceRouteWithChildren = WorkspaceRoute._addFileChildren(
+  WorkspaceRouteChildren,
+)
+
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
+  WorkspaceRoute: WorkspaceRouteWithChildren,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)
