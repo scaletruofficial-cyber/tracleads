@@ -16,8 +16,8 @@ import { cn } from "@/lib/utils";
 
 type ConfirmDialogProps = {
   trigger?: ReactNode;
-  open?: boolean;
-  onOpenChange?: (open: boolean) => void;
+  open?: boolean | undefined;
+  onOpenChange?: ((open: boolean) => void) | undefined;
   title: string;
   description: string;
   confirmLabel?: string;
