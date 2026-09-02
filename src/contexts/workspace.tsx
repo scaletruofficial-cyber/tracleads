@@ -45,13 +45,14 @@ const seededUser: WorkspaceUser = {
 const WorkspaceContext = createContext<WorkspaceContextValue | null>(null);
 
 export function WorkspaceProvider({ children }: { children: ReactNode }) {
-  const [workspaceId, setWorkspaceId] = useState(seededWorkspaces[0].id);
+  const defaultWorkspace = seededWorkspaces[0]!;
+  const [workspaceId, setWorkspaceId] = useState(defaultWorkspace.id);
 
   const value = useMemo<WorkspaceContextValue>(() => {
     const workspace =
-      seededWorkspaces.find((item) => item.id === workspaceId) ?? seededWorkspaces[0];
+      seededWorkspaces.find((item) => item.id === workspaceId) ?? defaultWorkspace;
     return { workspace, workspaces: seededWorkspaces, user: seededUser, setWorkspaceId };
-  }, [workspaceId]);
+  }, [workspaceId, defaultWorkspace]);
 
   return <WorkspaceContext.Provider value={value}>{children}</WorkspaceContext.Provider>;
 }

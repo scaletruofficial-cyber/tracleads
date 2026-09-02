@@ -11,6 +11,7 @@
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
 import { Route as WorkspaceRouteImport } from './routes/_workspace'
+import { Route as AuthRouteImport } from './routes/auth'
 import { Route as WorkspaceCalendarRouteImport } from './routes/_workspace.calendar'
 import { Route as WorkspaceCompaniesRouteImport } from './routes/_workspace.companies'
 import { Route as WorkspaceContactsRouteImport } from './routes/_workspace.contacts'
@@ -18,8 +19,13 @@ import { Route as WorkspaceDashboardRouteImport } from './routes/_workspace.dash
 import { Route as WorkspaceDealsRouteImport } from './routes/_workspace.deals'
 import { Route as WorkspaceLeadsRouteImport } from './routes/_workspace.leads'
 import { Route as WorkspaceReportsRouteImport } from './routes/_workspace.reports'
+import { Route as WorkspaceSettingsRouteImport } from './routes/_workspace.settings'
 import { Route as WorkspaceTasksRouteImport } from './routes/_workspace.tasks'
 import { Route as WorkspaceTeamRouteImport } from './routes/_workspace.team'
+import { Route as AuthLoginRouteImport } from './routes/auth.login'
+import { Route as AuthResetPasswordRouteImport } from './routes/auth.reset-password'
+import { Route as AuthSignupRouteImport } from './routes/auth.signup'
+import { Route as AuthVerifyEmailRouteImport } from './routes/auth.verify-email'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
@@ -28,6 +34,11 @@ const IndexRoute = IndexRouteImport.update({
 } as any)
 const WorkspaceRoute = WorkspaceRouteImport.update({
   id: '/_workspace',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const AuthRoute = AuthRouteImport.update({
+  id: '/auth',
+  path: '/auth',
   getParentRoute: () => rootRouteImport,
 } as any)
 const WorkspaceCalendarRoute = WorkspaceCalendarRouteImport.update({
@@ -65,6 +76,11 @@ const WorkspaceReportsRoute = WorkspaceReportsRouteImport.update({
   path: '/reports',
   getParentRoute: () => WorkspaceRoute,
 } as any)
+const WorkspaceSettingsRoute = WorkspaceSettingsRouteImport.update({
+  id: '/settings',
+  path: '/settings',
+  getParentRoute: () => WorkspaceRoute,
+} as any)
 const WorkspaceTasksRoute = WorkspaceTasksRouteImport.update({
   id: '/tasks',
   path: '/tasks',
@@ -75,9 +91,30 @@ const WorkspaceTeamRoute = WorkspaceTeamRouteImport.update({
   path: '/team',
   getParentRoute: () => WorkspaceRoute,
 } as any)
+const AuthLoginRoute = AuthLoginRouteImport.update({
+  id: '/login',
+  path: '/login',
+  getParentRoute: () => AuthRoute,
+} as any)
+const AuthResetPasswordRoute = AuthResetPasswordRouteImport.update({
+  id: '/reset-password',
+  path: '/reset-password',
+  getParentRoute: () => AuthRoute,
+} as any)
+const AuthSignupRoute = AuthSignupRouteImport.update({
+  id: '/signup',
+  path: '/signup',
+  getParentRoute: () => AuthRoute,
+} as any)
+const AuthVerifyEmailRoute = AuthVerifyEmailRouteImport.update({
+  id: '/verify-email',
+  path: '/verify-email',
+  getParentRoute: () => AuthRoute,
+} as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
+  '/auth': typeof AuthRouteWithChildren
   '/calendar': typeof WorkspaceCalendarRoute
   '/companies': typeof WorkspaceCompaniesRoute
   '/contacts': typeof WorkspaceContactsRoute
@@ -85,11 +122,17 @@ export interface FileRoutesByFullPath {
   '/deals': typeof WorkspaceDealsRoute
   '/leads': typeof WorkspaceLeadsRoute
   '/reports': typeof WorkspaceReportsRoute
+  '/settings': typeof WorkspaceSettingsRoute
   '/tasks': typeof WorkspaceTasksRoute
   '/team': typeof WorkspaceTeamRoute
+  '/auth/login': typeof AuthLoginRoute
+  '/auth/reset-password': typeof AuthResetPasswordRoute
+  '/auth/signup': typeof AuthSignupRoute
+  '/auth/verify-email': typeof AuthVerifyEmailRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
+  '/auth': typeof AuthRouteWithChildren
   '/calendar': typeof WorkspaceCalendarRoute
   '/companies': typeof WorkspaceCompaniesRoute
   '/contacts': typeof WorkspaceContactsRoute
@@ -97,13 +140,19 @@ export interface FileRoutesByTo {
   '/deals': typeof WorkspaceDealsRoute
   '/leads': typeof WorkspaceLeadsRoute
   '/reports': typeof WorkspaceReportsRoute
+  '/settings': typeof WorkspaceSettingsRoute
   '/tasks': typeof WorkspaceTasksRoute
   '/team': typeof WorkspaceTeamRoute
+  '/auth/login': typeof AuthLoginRoute
+  '/auth/reset-password': typeof AuthResetPasswordRoute
+  '/auth/signup': typeof AuthSignupRoute
+  '/auth/verify-email': typeof AuthVerifyEmailRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
   '/_workspace': typeof WorkspaceRouteWithChildren
+  '/auth': typeof AuthRouteWithChildren
   '/_workspace/calendar': typeof WorkspaceCalendarRoute
   '/_workspace/companies': typeof WorkspaceCompaniesRoute
   '/_workspace/contacts': typeof WorkspaceContactsRoute
@@ -111,13 +160,19 @@ export interface FileRoutesById {
   '/_workspace/deals': typeof WorkspaceDealsRoute
   '/_workspace/leads': typeof WorkspaceLeadsRoute
   '/_workspace/reports': typeof WorkspaceReportsRoute
+  '/_workspace/settings': typeof WorkspaceSettingsRoute
   '/_workspace/tasks': typeof WorkspaceTasksRoute
   '/_workspace/team': typeof WorkspaceTeamRoute
+  '/auth/login': typeof AuthLoginRoute
+  '/auth/reset-password': typeof AuthResetPasswordRoute
+  '/auth/signup': typeof AuthSignupRoute
+  '/auth/verify-email': typeof AuthVerifyEmailRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
   fullPaths:
     | '/'
+    | '/auth'
     | '/calendar'
     | '/companies'
     | '/contacts'
@@ -125,11 +180,17 @@ export interface FileRouteTypes {
     | '/deals'
     | '/leads'
     | '/reports'
+    | '/settings'
     | '/tasks'
     | '/team'
+    | '/auth/login'
+    | '/auth/reset-password'
+    | '/auth/signup'
+    | '/auth/verify-email'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
+    | '/auth'
     | '/calendar'
     | '/companies'
     | '/contacts'
@@ -137,12 +198,18 @@ export interface FileRouteTypes {
     | '/deals'
     | '/leads'
     | '/reports'
+    | '/settings'
     | '/tasks'
     | '/team'
+    | '/auth/login'
+    | '/auth/reset-password'
+    | '/auth/signup'
+    | '/auth/verify-email'
   id:
     | '__root__'
     | '/'
     | '/_workspace'
+    | '/auth'
     | '/_workspace/calendar'
     | '/_workspace/companies'
     | '/_workspace/contacts'
@@ -150,13 +217,19 @@ export interface FileRouteTypes {
     | '/_workspace/deals'
     | '/_workspace/leads'
     | '/_workspace/reports'
+    | '/_workspace/settings'
     | '/_workspace/tasks'
     | '/_workspace/team'
+    | '/auth/login'
+    | '/auth/reset-password'
+    | '/auth/signup'
+    | '/auth/verify-email'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
   WorkspaceRoute: typeof WorkspaceRouteWithChildren
+  AuthRoute: typeof AuthRouteWithChildren
 }
 
 declare module '@tanstack/react-router' {
@@ -173,6 +246,13 @@ declare module '@tanstack/react-router' {
       path: ''
       fullPath: '/'
       preLoaderRoute: typeof WorkspaceRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/auth': {
+      id: '/auth'
+      path: '/auth'
+      fullPath: '/auth'
+      preLoaderRoute: typeof AuthRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/_workspace/calendar': {
@@ -224,6 +304,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof WorkspaceReportsRouteImport
       parentRoute: typeof WorkspaceRoute
     }
+    '/_workspace/settings': {
+      id: '/_workspace/settings'
+      path: '/settings'
+      fullPath: '/settings'
+      preLoaderRoute: typeof WorkspaceSettingsRouteImport
+      parentRoute: typeof WorkspaceRoute
+    }
     '/_workspace/tasks': {
       id: '/_workspace/tasks'
       path: '/tasks'
@@ -238,6 +325,34 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof WorkspaceTeamRouteImport
       parentRoute: typeof WorkspaceRoute
     }
+    '/auth/login': {
+      id: '/auth/login'
+      path: '/login'
+      fullPath: '/auth/login'
+      preLoaderRoute: typeof AuthLoginRouteImport
+      parentRoute: typeof AuthRoute
+    }
+    '/auth/reset-password': {
+      id: '/auth/reset-password'
+      path: '/reset-password'
+      fullPath: '/auth/reset-password'
+      preLoaderRoute: typeof AuthResetPasswordRouteImport
+      parentRoute: typeof AuthRoute
+    }
+    '/auth/signup': {
+      id: '/auth/signup'
+      path: '/signup'
+      fullPath: '/auth/signup'
+      preLoaderRoute: typeof AuthSignupRouteImport
+      parentRoute: typeof AuthRoute
+    }
+    '/auth/verify-email': {
+      id: '/auth/verify-email'
+      path: '/verify-email'
+      fullPath: '/auth/verify-email'
+      preLoaderRoute: typeof AuthVerifyEmailRouteImport
+      parentRoute: typeof AuthRoute
+    }
   }
 }
 
@@ -249,6 +364,7 @@ interface WorkspaceRouteChildren {
   WorkspaceDealsRoute: typeof WorkspaceDealsRoute
   WorkspaceLeadsRoute: typeof WorkspaceLeadsRoute
   WorkspaceReportsRoute: typeof WorkspaceReportsRoute
+  WorkspaceSettingsRoute: typeof WorkspaceSettingsRoute
   WorkspaceTasksRoute: typeof WorkspaceTasksRoute
   WorkspaceTeamRoute: typeof WorkspaceTeamRoute
 }
@@ -261,6 +377,7 @@ const WorkspaceRouteChildren: WorkspaceRouteChildren = {
   WorkspaceDealsRoute: WorkspaceDealsRoute,
   WorkspaceLeadsRoute: WorkspaceLeadsRoute,
   WorkspaceReportsRoute: WorkspaceReportsRoute,
+  WorkspaceSettingsRoute: WorkspaceSettingsRoute,
   WorkspaceTasksRoute: WorkspaceTasksRoute,
   WorkspaceTeamRoute: WorkspaceTeamRoute,
 }
@@ -269,9 +386,26 @@ const WorkspaceRouteWithChildren = WorkspaceRoute._addFileChildren(
   WorkspaceRouteChildren,
 )
 
+interface AuthRouteChildren {
+  AuthLoginRoute: typeof AuthLoginRoute
+  AuthResetPasswordRoute: typeof AuthResetPasswordRoute
+  AuthSignupRoute: typeof AuthSignupRoute
+  AuthVerifyEmailRoute: typeof AuthVerifyEmailRoute
+}
+
+const AuthRouteChildren: AuthRouteChildren = {
+  AuthLoginRoute: AuthLoginRoute,
+  AuthResetPasswordRoute: AuthResetPasswordRoute,
+  AuthSignupRoute: AuthSignupRoute,
+  AuthVerifyEmailRoute: AuthVerifyEmailRoute,
+}
+
+const AuthRouteWithChildren = AuthRoute._addFileChildren(AuthRouteChildren)
+
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
   WorkspaceRoute: WorkspaceRouteWithChildren,
+  AuthRoute: AuthRouteWithChildren,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)
