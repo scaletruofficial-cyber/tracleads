@@ -12,6 +12,10 @@ import { Route as rootRouteImport } from './routes/__root'
 import { Route as SiteRouteImport } from './routes/_site'
 import { Route as WorkspaceRouteImport } from './routes/_workspace'
 import { Route as AuthRouteImport } from './routes/auth'
+import { Route as SiteIndexRouteImport } from './routes/_site.index'
+import { Route as SiteFeaturesRouteImport } from './routes/_site.features'
+import { Route as SiteIntegrationsRouteImport } from './routes/_site.integrations'
+import { Route as SiteSolutionsRouteImport } from './routes/_site.solutions'
 import { Route as WorkspaceCalendarRouteImport } from './routes/_workspace.calendar'
 import { Route as WorkspaceCompaniesRouteImport } from './routes/_workspace.companies'
 import { Route as WorkspaceContactsRouteImport } from './routes/_workspace.contacts'
@@ -39,6 +43,26 @@ const AuthRoute = AuthRouteImport.update({
   id: '/auth',
   path: '/auth',
   getParentRoute: () => rootRouteImport,
+} as any)
+const SiteIndexRoute = SiteIndexRouteImport.update({
+  id: '/',
+  path: '/',
+  getParentRoute: () => SiteRoute,
+} as any)
+const SiteFeaturesRoute = SiteFeaturesRouteImport.update({
+  id: '/features',
+  path: '/features',
+  getParentRoute: () => SiteRoute,
+} as any)
+const SiteIntegrationsRoute = SiteIntegrationsRouteImport.update({
+  id: '/integrations',
+  path: '/integrations',
+  getParentRoute: () => SiteRoute,
+} as any)
+const SiteSolutionsRoute = SiteSolutionsRouteImport.update({
+  id: '/solutions',
+  path: '/solutions',
+  getParentRoute: () => SiteRoute,
 } as any)
 const WorkspaceCalendarRoute = WorkspaceCalendarRouteImport.update({
   id: '/calendar',
@@ -112,8 +136,11 @@ const AuthVerifyEmailRoute = AuthVerifyEmailRouteImport.update({
 } as any)
 
 export interface FileRoutesByFullPath {
-  '/': typeof WorkspaceRouteWithChildren
+  '/': typeof SiteIndexRoute
   '/auth': typeof AuthRouteWithChildren
+  '/features': typeof SiteFeaturesRoute
+  '/integrations': typeof SiteIntegrationsRoute
+  '/solutions': typeof SiteSolutionsRoute
   '/calendar': typeof WorkspaceCalendarRoute
   '/companies': typeof WorkspaceCompaniesRoute
   '/contacts': typeof WorkspaceContactsRoute
@@ -130,8 +157,11 @@ export interface FileRoutesByFullPath {
   '/auth/verify-email': typeof AuthVerifyEmailRoute
 }
 export interface FileRoutesByTo {
-  '/': typeof WorkspaceRouteWithChildren
+  '/': typeof SiteIndexRoute
   '/auth': typeof AuthRouteWithChildren
+  '/features': typeof SiteFeaturesRoute
+  '/integrations': typeof SiteIntegrationsRoute
+  '/solutions': typeof SiteSolutionsRoute
   '/calendar': typeof WorkspaceCalendarRoute
   '/companies': typeof WorkspaceCompaniesRoute
   '/contacts': typeof WorkspaceContactsRoute
@@ -149,9 +179,12 @@ export interface FileRoutesByTo {
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
-  '/_site': typeof SiteRoute
+  '/_site': typeof SiteRouteWithChildren
   '/_workspace': typeof WorkspaceRouteWithChildren
   '/auth': typeof AuthRouteWithChildren
+  '/_site/features': typeof SiteFeaturesRoute
+  '/_site/integrations': typeof SiteIntegrationsRoute
+  '/_site/solutions': typeof SiteSolutionsRoute
   '/_workspace/calendar': typeof WorkspaceCalendarRoute
   '/_workspace/companies': typeof WorkspaceCompaniesRoute
   '/_workspace/contacts': typeof WorkspaceContactsRoute
@@ -166,12 +199,16 @@ export interface FileRoutesById {
   '/auth/reset-password': typeof AuthResetPasswordRoute
   '/auth/signup': typeof AuthSignupRoute
   '/auth/verify-email': typeof AuthVerifyEmailRoute
+  '/_site/': typeof SiteIndexRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
   fullPaths:
     | '/'
     | '/auth'
+    | '/features'
+    | '/integrations'
+    | '/solutions'
     | '/calendar'
     | '/companies'
     | '/contacts'
@@ -190,6 +227,9 @@ export interface FileRouteTypes {
   to:
     | '/'
     | '/auth'
+    | '/features'
+    | '/integrations'
+    | '/solutions'
     | '/calendar'
     | '/companies'
     | '/contacts'
@@ -209,6 +249,9 @@ export interface FileRouteTypes {
     | '/_site'
     | '/_workspace'
     | '/auth'
+    | '/_site/features'
+    | '/_site/integrations'
+    | '/_site/solutions'
     | '/_workspace/calendar'
     | '/_workspace/companies'
     | '/_workspace/contacts'
@@ -223,10 +266,11 @@ export interface FileRouteTypes {
     | '/auth/reset-password'
     | '/auth/signup'
     | '/auth/verify-email'
+    | '/_site/'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
-  SiteRoute: typeof SiteRoute
+  SiteRoute: typeof SiteRouteWithChildren
   WorkspaceRoute: typeof WorkspaceRouteWithChildren
   AuthRoute: typeof AuthRouteWithChildren
 }
@@ -253,6 +297,34 @@ declare module '@tanstack/react-router' {
       fullPath: '/auth'
       preLoaderRoute: typeof AuthRouteImport
       parentRoute: typeof rootRouteImport
+    }
+    '/_site/': {
+      id: '/_site/'
+      path: '/'
+      fullPath: '/'
+      preLoaderRoute: typeof SiteIndexRouteImport
+      parentRoute: typeof SiteRoute
+    }
+    '/_site/features': {
+      id: '/_site/features'
+      path: '/features'
+      fullPath: '/features'
+      preLoaderRoute: typeof SiteFeaturesRouteImport
+      parentRoute: typeof SiteRoute
+    }
+    '/_site/integrations': {
+      id: '/_site/integrations'
+      path: '/integrations'
+      fullPath: '/integrations'
+      preLoaderRoute: typeof SiteIntegrationsRouteImport
+      parentRoute: typeof SiteRoute
+    }
+    '/_site/solutions': {
+      id: '/_site/solutions'
+      path: '/solutions'
+      fullPath: '/solutions'
+      preLoaderRoute: typeof SiteSolutionsRouteImport
+      parentRoute: typeof SiteRoute
     }
     '/_workspace/calendar': {
       id: '/_workspace/calendar'
@@ -355,6 +427,22 @@ declare module '@tanstack/react-router' {
   }
 }
 
+interface SiteRouteChildren {
+  SiteFeaturesRoute: typeof SiteFeaturesRoute
+  SiteIntegrationsRoute: typeof SiteIntegrationsRoute
+  SiteSolutionsRoute: typeof SiteSolutionsRoute
+  SiteIndexRoute: typeof SiteIndexRoute
+}
+
+const SiteRouteChildren: SiteRouteChildren = {
+  SiteFeaturesRoute: SiteFeaturesRoute,
+  SiteIntegrationsRoute: SiteIntegrationsRoute,
+  SiteSolutionsRoute: SiteSolutionsRoute,
+  SiteIndexRoute: SiteIndexRoute,
+}
+
+const SiteRouteWithChildren = SiteRoute._addFileChildren(SiteRouteChildren)
+
 interface WorkspaceRouteChildren {
   WorkspaceCalendarRoute: typeof WorkspaceCalendarRoute
   WorkspaceCompaniesRoute: typeof WorkspaceCompaniesRoute
@@ -402,7 +490,7 @@ const AuthRouteChildren: AuthRouteChildren = {
 const AuthRouteWithChildren = AuthRoute._addFileChildren(AuthRouteChildren)
 
 const rootRouteChildren: RootRouteChildren = {
-  SiteRoute: SiteRoute,
+  SiteRoute: SiteRouteWithChildren,
   WorkspaceRoute: WorkspaceRouteWithChildren,
   AuthRoute: AuthRouteWithChildren,
 }
