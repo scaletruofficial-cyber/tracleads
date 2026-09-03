@@ -9,7 +9,7 @@
 // Additionally, you should also exclude this file from your linter and/or formatter to prevent it from being checked or modified.
 
 import { Route as rootRouteImport } from './routes/__root'
-import { Route as IndexRouteImport } from './routes/index'
+import { Route as SiteRouteImport } from './routes/_site'
 import { Route as WorkspaceRouteImport } from './routes/_workspace'
 import { Route as AuthRouteImport } from './routes/auth'
 import { Route as WorkspaceCalendarRouteImport } from './routes/_workspace.calendar'
@@ -27,9 +27,8 @@ import { Route as AuthResetPasswordRouteImport } from './routes/auth.reset-passw
 import { Route as AuthSignupRouteImport } from './routes/auth.signup'
 import { Route as AuthVerifyEmailRouteImport } from './routes/auth.verify-email'
 
-const IndexRoute = IndexRouteImport.update({
-  id: '/',
-  path: '/',
+const SiteRoute = SiteRouteImport.update({
+  id: '/_site',
   getParentRoute: () => rootRouteImport,
 } as any)
 const WorkspaceRoute = WorkspaceRouteImport.update({
@@ -113,7 +112,7 @@ const AuthVerifyEmailRoute = AuthVerifyEmailRouteImport.update({
 } as any)
 
 export interface FileRoutesByFullPath {
-  '/': typeof IndexRoute
+  '/': typeof WorkspaceRouteWithChildren
   '/auth': typeof AuthRouteWithChildren
   '/calendar': typeof WorkspaceCalendarRoute
   '/companies': typeof WorkspaceCompaniesRoute
@@ -131,7 +130,7 @@ export interface FileRoutesByFullPath {
   '/auth/verify-email': typeof AuthVerifyEmailRoute
 }
 export interface FileRoutesByTo {
-  '/': typeof IndexRoute
+  '/': typeof WorkspaceRouteWithChildren
   '/auth': typeof AuthRouteWithChildren
   '/calendar': typeof WorkspaceCalendarRoute
   '/companies': typeof WorkspaceCompaniesRoute
@@ -150,7 +149,7 @@ export interface FileRoutesByTo {
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
-  '/': typeof IndexRoute
+  '/_site': typeof SiteRoute
   '/_workspace': typeof WorkspaceRouteWithChildren
   '/auth': typeof AuthRouteWithChildren
   '/_workspace/calendar': typeof WorkspaceCalendarRoute
@@ -207,7 +206,7 @@ export interface FileRouteTypes {
     | '/auth/verify-email'
   id:
     | '__root__'
-    | '/'
+    | '/_site'
     | '/_workspace'
     | '/auth'
     | '/_workspace/calendar'
@@ -227,18 +226,18 @@ export interface FileRouteTypes {
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
-  IndexRoute: typeof IndexRoute
+  SiteRoute: typeof SiteRoute
   WorkspaceRoute: typeof WorkspaceRouteWithChildren
   AuthRoute: typeof AuthRouteWithChildren
 }
 
 declare module '@tanstack/react-router' {
   interface FileRoutesByPath {
-    '/': {
-      id: '/'
-      path: '/'
+    '/_site': {
+      id: '/_site'
+      path: ''
       fullPath: '/'
-      preLoaderRoute: typeof IndexRouteImport
+      preLoaderRoute: typeof SiteRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/_workspace': {
@@ -403,7 +402,7 @@ const AuthRouteChildren: AuthRouteChildren = {
 const AuthRouteWithChildren = AuthRoute._addFileChildren(AuthRouteChildren)
 
 const rootRouteChildren: RootRouteChildren = {
-  IndexRoute: IndexRoute,
+  SiteRoute: SiteRoute,
   WorkspaceRoute: WorkspaceRouteWithChildren,
   AuthRoute: AuthRouteWithChildren,
 }
