@@ -17,6 +17,8 @@ export const Route = createFileRoute("/auth/reset-password")({
         property: "og:description",
         content: "Request a secure link to reset the password on your Tracleads account.",
       },
+      { property: "og:type", content: "website" },
+      { name: "twitter:card", content: "summary_large_image" },
     ],
   }),
   component: ResetPasswordPage,

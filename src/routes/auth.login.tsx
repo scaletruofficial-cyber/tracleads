@@ -12,6 +12,8 @@ export const Route = createFileRoute("/auth/login")({
       { name: "description", content: "Sign in to your Tracleads workspace." },
       { property: "og:title", content: "Sign in — Tracleads" },
       { property: "og:description", content: "Sign in to your Tracleads workspace." },
+      { property: "og:type", content: "website" },
+      { name: "twitter:card", content: "summary_large_image" },
     ],
   }),
   component: LoginPage,

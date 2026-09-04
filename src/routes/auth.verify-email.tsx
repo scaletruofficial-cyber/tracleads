@@ -16,6 +16,8 @@ export const Route = createFileRoute("/auth/verify-email")({
         property: "og:description",
         content: "Confirm your email address to finish setting up your Tracleads account.",
       },
+      { property: "og:type", content: "website" },
+      { name: "twitter:card", content: "summary_large_image" },
     ],
   }),
   component: VerifyEmailPage,
