@@ -118,7 +118,7 @@ function HomePage() {
                 <Link to="/auth/signup">Start Free Trial</Link>
               </Button>
               <Button asChild variant="secondary" size="lg">
-                <Link to="/_site/#how-it-works" hash="how-it-works">
+                <Link to="/" hash="how-it-works">
                   See How It Works
                 </Link>
               </Button>
