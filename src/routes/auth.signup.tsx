@@ -17,6 +17,8 @@ export const Route = createFileRoute("/auth/signup")({
         property: "og:description",
         content: "Create a Tracleads account and set up your business workspace.",
       },
+      { property: "og:type", content: "website" },
+      { name: "twitter:card", content: "summary_large_image" },
     ],
   }),
   component: SignupPage,

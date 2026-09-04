@@ -1,4 +1,6 @@
-import { Outlet, createFileRoute } from "@tanstack/react-router";
+import { Link, Outlet, createFileRoute } from "@tanstack/react-router";
+
+import { Wordmark } from "@/components/site/wordmark";
 
 /**
  * Authentication shell — brand-led, deliberately separate from the workspace
@@ -13,14 +15,9 @@ function AuthLayout() {
     <div className="grid min-h-screen lg:grid-cols-2">
       <div className="flex flex-col justify-center px-6 py-12 sm:px-12">
         <div className="mx-auto w-full max-w-sm">
-          <div className="mb-8 flex items-center gap-2">
-            <span className="flex size-9 items-center justify-center rounded-lg bg-primary text-sm font-bold text-primary-foreground">
-              T
-            </span>
-            <span className="text-base font-semibold tracking-tight text-foreground">
-              Tracleads
-            </span>
-          </div>
+          <Link to="/" className="mb-8 inline-flex w-fit">
+            <Wordmark />
+          </Link>
           <Outlet />
         </div>
       </div>
