@@ -13,8 +13,12 @@ import { Route as SiteRouteImport } from './routes/_site'
 import { Route as WorkspaceRouteImport } from './routes/_workspace'
 import { Route as AuthRouteImport } from './routes/auth'
 import { Route as SiteIndexRouteImport } from './routes/_site.index'
+import { Route as SiteAboutRouteImport } from './routes/_site.about'
+import { Route as SiteContactRouteImport } from './routes/_site.contact'
 import { Route as SiteFeaturesRouteImport } from './routes/_site.features'
 import { Route as SiteIntegrationsRouteImport } from './routes/_site.integrations'
+import { Route as SitePricingRouteImport } from './routes/_site.pricing'
+import { Route as SiteResourcesRouteImport } from './routes/_site.resources'
 import { Route as SiteSolutionsRouteImport } from './routes/_site.solutions'
 import { Route as WorkspaceCalendarRouteImport } from './routes/_workspace.calendar'
 import { Route as WorkspaceCompaniesRouteImport } from './routes/_workspace.companies'
@@ -49,6 +53,16 @@ const SiteIndexRoute = SiteIndexRouteImport.update({
   path: '/',
   getParentRoute: () => SiteRoute,
 } as any)
+const SiteAboutRoute = SiteAboutRouteImport.update({
+  id: '/about',
+  path: '/about',
+  getParentRoute: () => SiteRoute,
+} as any)
+const SiteContactRoute = SiteContactRouteImport.update({
+  id: '/contact',
+  path: '/contact',
+  getParentRoute: () => SiteRoute,
+} as any)
 const SiteFeaturesRoute = SiteFeaturesRouteImport.update({
   id: '/features',
   path: '/features',
@@ -57,6 +71,16 @@ const SiteFeaturesRoute = SiteFeaturesRouteImport.update({
 const SiteIntegrationsRoute = SiteIntegrationsRouteImport.update({
   id: '/integrations',
   path: '/integrations',
+  getParentRoute: () => SiteRoute,
+} as any)
+const SitePricingRoute = SitePricingRouteImport.update({
+  id: '/pricing',
+  path: '/pricing',
+  getParentRoute: () => SiteRoute,
+} as any)
+const SiteResourcesRoute = SiteResourcesRouteImport.update({
+  id: '/resources',
+  path: '/resources',
   getParentRoute: () => SiteRoute,
 } as any)
 const SiteSolutionsRoute = SiteSolutionsRouteImport.update({
@@ -138,8 +162,12 @@ const AuthVerifyEmailRoute = AuthVerifyEmailRouteImport.update({
 export interface FileRoutesByFullPath {
   '/': typeof SiteIndexRoute
   '/auth': typeof AuthRouteWithChildren
+  '/about': typeof SiteAboutRoute
+  '/contact': typeof SiteContactRoute
   '/features': typeof SiteFeaturesRoute
   '/integrations': typeof SiteIntegrationsRoute
+  '/pricing': typeof SitePricingRoute
+  '/resources': typeof SiteResourcesRoute
   '/solutions': typeof SiteSolutionsRoute
   '/calendar': typeof WorkspaceCalendarRoute
   '/companies': typeof WorkspaceCompaniesRoute
@@ -159,8 +187,12 @@ export interface FileRoutesByFullPath {
 export interface FileRoutesByTo {
   '/': typeof SiteIndexRoute
   '/auth': typeof AuthRouteWithChildren
+  '/about': typeof SiteAboutRoute
+  '/contact': typeof SiteContactRoute
   '/features': typeof SiteFeaturesRoute
   '/integrations': typeof SiteIntegrationsRoute
+  '/pricing': typeof SitePricingRoute
+  '/resources': typeof SiteResourcesRoute
   '/solutions': typeof SiteSolutionsRoute
   '/calendar': typeof WorkspaceCalendarRoute
   '/companies': typeof WorkspaceCompaniesRoute
@@ -182,8 +214,12 @@ export interface FileRoutesById {
   '/_site': typeof SiteRouteWithChildren
   '/_workspace': typeof WorkspaceRouteWithChildren
   '/auth': typeof AuthRouteWithChildren
+  '/_site/about': typeof SiteAboutRoute
+  '/_site/contact': typeof SiteContactRoute
   '/_site/features': typeof SiteFeaturesRoute
   '/_site/integrations': typeof SiteIntegrationsRoute
+  '/_site/pricing': typeof SitePricingRoute
+  '/_site/resources': typeof SiteResourcesRoute
   '/_site/solutions': typeof SiteSolutionsRoute
   '/_workspace/calendar': typeof WorkspaceCalendarRoute
   '/_workspace/companies': typeof WorkspaceCompaniesRoute
@@ -206,8 +242,12 @@ export interface FileRouteTypes {
   fullPaths:
     | '/'
     | '/auth'
+    | '/about'
+    | '/contact'
     | '/features'
     | '/integrations'
+    | '/pricing'
+    | '/resources'
     | '/solutions'
     | '/calendar'
     | '/companies'
@@ -227,8 +267,12 @@ export interface FileRouteTypes {
   to:
     | '/'
     | '/auth'
+    | '/about'
+    | '/contact'
     | '/features'
     | '/integrations'
+    | '/pricing'
+    | '/resources'
     | '/solutions'
     | '/calendar'
     | '/companies'
@@ -249,8 +293,12 @@ export interface FileRouteTypes {
     | '/_site'
     | '/_workspace'
     | '/auth'
+    | '/_site/about'
+    | '/_site/contact'
     | '/_site/features'
     | '/_site/integrations'
+    | '/_site/pricing'
+    | '/_site/resources'
     | '/_site/solutions'
     | '/_workspace/calendar'
     | '/_workspace/companies'
@@ -305,6 +353,20 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof SiteIndexRouteImport
       parentRoute: typeof SiteRoute
     }
+    '/_site/about': {
+      id: '/_site/about'
+      path: '/about'
+      fullPath: '/about'
+      preLoaderRoute: typeof SiteAboutRouteImport
+      parentRoute: typeof SiteRoute
+    }
+    '/_site/contact': {
+      id: '/_site/contact'
+      path: '/contact'
+      fullPath: '/contact'
+      preLoaderRoute: typeof SiteContactRouteImport
+      parentRoute: typeof SiteRoute
+    }
     '/_site/features': {
       id: '/_site/features'
       path: '/features'
@@ -317,6 +379,20 @@ declare module '@tanstack/react-router' {
       path: '/integrations'
       fullPath: '/integrations'
       preLoaderRoute: typeof SiteIntegrationsRouteImport
+      parentRoute: typeof SiteRoute
+    }
+    '/_site/pricing': {
+      id: '/_site/pricing'
+      path: '/pricing'
+      fullPath: '/pricing'
+      preLoaderRoute: typeof SitePricingRouteImport
+      parentRoute: typeof SiteRoute
+    }
+    '/_site/resources': {
+      id: '/_site/resources'
+      path: '/resources'
+      fullPath: '/resources'
+      preLoaderRoute: typeof SiteResourcesRouteImport
       parentRoute: typeof SiteRoute
     }
     '/_site/solutions': {
@@ -428,15 +504,23 @@ declare module '@tanstack/react-router' {
 }
 
 interface SiteRouteChildren {
+  SiteAboutRoute: typeof SiteAboutRoute
+  SiteContactRoute: typeof SiteContactRoute
   SiteFeaturesRoute: typeof SiteFeaturesRoute
   SiteIntegrationsRoute: typeof SiteIntegrationsRoute
+  SitePricingRoute: typeof SitePricingRoute
+  SiteResourcesRoute: typeof SiteResourcesRoute
   SiteSolutionsRoute: typeof SiteSolutionsRoute
   SiteIndexRoute: typeof SiteIndexRoute
 }
 
 const SiteRouteChildren: SiteRouteChildren = {
+  SiteAboutRoute: SiteAboutRoute,
+  SiteContactRoute: SiteContactRoute,
   SiteFeaturesRoute: SiteFeaturesRoute,
   SiteIntegrationsRoute: SiteIntegrationsRoute,
+  SitePricingRoute: SitePricingRoute,
+  SiteResourcesRoute: SiteResourcesRoute,
   SiteSolutionsRoute: SiteSolutionsRoute,
   SiteIndexRoute: SiteIndexRoute,
 }
