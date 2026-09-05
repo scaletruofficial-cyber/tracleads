@@ -51,8 +51,8 @@ function SignupPage() {
           <Input id="signup-password" type="password" autoComplete="new-password" />
           <p className="text-xs text-muted-foreground">Use at least 8 characters.</p>
         </div>
-        <Button type="submit" className="w-full">
-          Create account
+        <Button type="button" className="w-full" asChild>
+          <Link to="/auth/verify-email">Create account</Link>
         </Button>
       </form>
 
