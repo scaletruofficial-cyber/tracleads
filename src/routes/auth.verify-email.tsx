@@ -38,6 +38,9 @@ function VerifyEmailPage() {
         <Button variant="secondary" className="w-full">
           Resend verification email
         </Button>
+        <Button className="w-full" asChild>
+          <Link to="/auth/create-workspace">Continue to workspace setup</Link>
+        </Button>
         <Button variant="tertiary" className="w-full" asChild>
           <Link to="/auth/login">Back to sign in</Link>
         </Button>

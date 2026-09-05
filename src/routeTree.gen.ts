@@ -30,7 +30,9 @@ import { Route as WorkspaceReportsRouteImport } from './routes/_workspace.report
 import { Route as WorkspaceSettingsRouteImport } from './routes/_workspace.settings'
 import { Route as WorkspaceTasksRouteImport } from './routes/_workspace.tasks'
 import { Route as WorkspaceTeamRouteImport } from './routes/_workspace.team'
+import { Route as AuthCreateWorkspaceRouteImport } from './routes/auth.create-workspace'
 import { Route as AuthLoginRouteImport } from './routes/auth.login'
+import { Route as AuthOnboardingRouteImport } from './routes/auth.onboarding'
 import { Route as AuthResetPasswordRouteImport } from './routes/auth.reset-password'
 import { Route as AuthSignupRouteImport } from './routes/auth.signup'
 import { Route as AuthVerifyEmailRouteImport } from './routes/auth.verify-email'
@@ -138,9 +140,19 @@ const WorkspaceTeamRoute = WorkspaceTeamRouteImport.update({
   path: '/team',
   getParentRoute: () => WorkspaceRoute,
 } as any)
+const AuthCreateWorkspaceRoute = AuthCreateWorkspaceRouteImport.update({
+  id: '/create-workspace',
+  path: '/create-workspace',
+  getParentRoute: () => AuthRoute,
+} as any)
 const AuthLoginRoute = AuthLoginRouteImport.update({
   id: '/login',
   path: '/login',
+  getParentRoute: () => AuthRoute,
+} as any)
+const AuthOnboardingRoute = AuthOnboardingRouteImport.update({
+  id: '/onboarding',
+  path: '/onboarding',
   getParentRoute: () => AuthRoute,
 } as any)
 const AuthResetPasswordRoute = AuthResetPasswordRouteImport.update({
@@ -179,7 +191,9 @@ export interface FileRoutesByFullPath {
   '/settings': typeof WorkspaceSettingsRoute
   '/tasks': typeof WorkspaceTasksRoute
   '/team': typeof WorkspaceTeamRoute
+  '/auth/create-workspace': typeof AuthCreateWorkspaceRoute
   '/auth/login': typeof AuthLoginRoute
+  '/auth/onboarding': typeof AuthOnboardingRoute
   '/auth/reset-password': typeof AuthResetPasswordRoute
   '/auth/signup': typeof AuthSignupRoute
   '/auth/verify-email': typeof AuthVerifyEmailRoute
@@ -204,7 +218,9 @@ export interface FileRoutesByTo {
   '/settings': typeof WorkspaceSettingsRoute
   '/tasks': typeof WorkspaceTasksRoute
   '/team': typeof WorkspaceTeamRoute
+  '/auth/create-workspace': typeof AuthCreateWorkspaceRoute
   '/auth/login': typeof AuthLoginRoute
+  '/auth/onboarding': typeof AuthOnboardingRoute
   '/auth/reset-password': typeof AuthResetPasswordRoute
   '/auth/signup': typeof AuthSignupRoute
   '/auth/verify-email': typeof AuthVerifyEmailRoute
@@ -231,7 +247,9 @@ export interface FileRoutesById {
   '/_workspace/settings': typeof WorkspaceSettingsRoute
   '/_workspace/tasks': typeof WorkspaceTasksRoute
   '/_workspace/team': typeof WorkspaceTeamRoute
+  '/auth/create-workspace': typeof AuthCreateWorkspaceRoute
   '/auth/login': typeof AuthLoginRoute
+  '/auth/onboarding': typeof AuthOnboardingRoute
   '/auth/reset-password': typeof AuthResetPasswordRoute
   '/auth/signup': typeof AuthSignupRoute
   '/auth/verify-email': typeof AuthVerifyEmailRoute
@@ -259,7 +277,9 @@ export interface FileRouteTypes {
     | '/settings'
     | '/tasks'
     | '/team'
+    | '/auth/create-workspace'
     | '/auth/login'
+    | '/auth/onboarding'
     | '/auth/reset-password'
     | '/auth/signup'
     | '/auth/verify-email'
@@ -284,7 +304,9 @@ export interface FileRouteTypes {
     | '/settings'
     | '/tasks'
     | '/team'
+    | '/auth/create-workspace'
     | '/auth/login'
+    | '/auth/onboarding'
     | '/auth/reset-password'
     | '/auth/signup'
     | '/auth/verify-email'
@@ -310,7 +332,9 @@ export interface FileRouteTypes {
     | '/_workspace/settings'
     | '/_workspace/tasks'
     | '/_workspace/team'
+    | '/auth/create-workspace'
     | '/auth/login'
+    | '/auth/onboarding'
     | '/auth/reset-password'
     | '/auth/signup'
     | '/auth/verify-email'
@@ -472,11 +496,25 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof WorkspaceTeamRouteImport
       parentRoute: typeof WorkspaceRoute
     }
+    '/auth/create-workspace': {
+      id: '/auth/create-workspace'
+      path: '/create-workspace'
+      fullPath: '/auth/create-workspace'
+      preLoaderRoute: typeof AuthCreateWorkspaceRouteImport
+      parentRoute: typeof AuthRoute
+    }
     '/auth/login': {
       id: '/auth/login'
       path: '/login'
       fullPath: '/auth/login'
       preLoaderRoute: typeof AuthLoginRouteImport
+      parentRoute: typeof AuthRoute
+    }
+    '/auth/onboarding': {
+      id: '/auth/onboarding'
+      path: '/onboarding'
+      fullPath: '/auth/onboarding'
+      preLoaderRoute: typeof AuthOnboardingRouteImport
       parentRoute: typeof AuthRoute
     }
     '/auth/reset-password': {
@@ -558,14 +596,18 @@ const WorkspaceRouteWithChildren = WorkspaceRoute._addFileChildren(
 )
 
 interface AuthRouteChildren {
+  AuthCreateWorkspaceRoute: typeof AuthCreateWorkspaceRoute
   AuthLoginRoute: typeof AuthLoginRoute
+  AuthOnboardingRoute: typeof AuthOnboardingRoute
   AuthResetPasswordRoute: typeof AuthResetPasswordRoute
   AuthSignupRoute: typeof AuthSignupRoute
   AuthVerifyEmailRoute: typeof AuthVerifyEmailRoute
 }
 
 const AuthRouteChildren: AuthRouteChildren = {
+  AuthCreateWorkspaceRoute: AuthCreateWorkspaceRoute,
   AuthLoginRoute: AuthLoginRoute,
+  AuthOnboardingRoute: AuthOnboardingRoute,
   AuthResetPasswordRoute: AuthResetPasswordRoute,
   AuthSignupRoute: AuthSignupRoute,
   AuthVerifyEmailRoute: AuthVerifyEmailRoute,

@@ -39,7 +39,7 @@ function ContactPage() {
           <div className="mt-8 space-y-4">
             <div className="flex gap-3">
               <Mail className="mt-1 size-5 text-primary" />
-              <div><p className="text-label text-foreground">Email</p><p className="text-sm text-muted-foreground">hello@tracleads.com</p></div>
+              <div><p className="text-label text-foreground">Get in touch</p><p className="text-sm text-muted-foreground">Send the form and the Tracleads team will follow up.</p></div>
             </div>
             <div className="flex gap-3">
               <Phone className="mt-1 size-5 text-primary" />
