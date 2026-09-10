@@ -1,11 +1,21 @@
-import { Link, createFileRoute } from "@tanstack/react-router";
+import { Link, createFileRoute, useNavigate } from "@tanstack/react-router";
+import { useState } from "react";
+import { z } from "zod";
 
 import { Button } from "@/components/ui/button";
 import { Checkbox } from "@/components/ui/checkbox";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
+import { useAuth } from "@/contexts/auth";
+import { supabase } from "@/integrations/supabase/client";
+
+const loginSchema = z.object({
+  email: z.string().trim().email("Enter a valid work email."),
+  password: z.string().min(1, "Enter your password."),
+});
 
 export const Route = createFileRoute("/auth/login")({
+  validateSearch: z.object({ reason: z.string().optional() }),
   head: () => ({
     meta: [
       { title: "Sign in — Tracleads" },
@@ -20,6 +30,39 @@ export const Route = createFileRoute("/auth/login")({
 });
 
 function LoginPage() {
+  const navigate = useNavigate();
+  const { user } = useAuth();
+  const { reason } = Route.useSearch();
+  const [email, setEmail] = useState("");
+  const [password, setPassword] = useState("");
+  const [error, setError] = useState("");
+  const [loading, setLoading] = useState(false);
+
+  if (user) {
+    void navigate({ to: "/dashboard", replace: true });
+  }
+
+  async function handleSubmit(event: React.FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    const result = loginSchema.safeParse({ email, password });
+    if (!result.success) {
+      setError(result.error.issues[0]?.message ?? "Check your details and try again.");
+      return;
+    }
+
+    setError("");
+    setLoading(true);
+    const { error: signInError } = await supabase.auth.signInWithPassword(result.data);
+    setLoading(false);
+    if (signInError) {
+      setError(signInError.message.toLowerCase().includes("email not confirmed")
+        ? "Please confirm your email before signing in."
+        : "We couldn't sign you in. Check your email and password.");
+      return;
+    }
+    await navigate({ to: "/dashboard", replace: true });
+  }
+
   return (
     <div>
       <h1 className="text-page-title text-foreground">Welcome back</h1>
@@ -27,14 +70,21 @@ function LoginPage() {
         Sign in to continue to your workspace.
       </p>
 
+      {reason === "expired" ? (
+        <div className="mt-5 rounded-lg border border-warning/30 bg-warning-soft px-4 py-3 text-sm text-foreground" role="status">
+          Your session expired. Sign in again to continue.
+        </div>
+      ) : null}
+      {error ? <p className="mt-5 text-sm text-destructive" role="alert">{error}</p> : null}
+
       <form
         className="mt-8 space-y-4"
-        onSubmit={(event) => event.preventDefault()}
+        onSubmit={handleSubmit}
         aria-describedby="login-note"
       >
         <div className="space-y-2">
           <Label htmlFor="email">Work email</Label>
-          <Input id="email" type="email" placeholder="you@company.com" autoComplete="email" />
+          <Input id="email" type="email" placeholder="you@company.com" autoComplete="email" value={email} onChange={(event) => setEmail(event.target.value)} />
         </div>
         <div className="space-y-2">
           <div className="flex items-center justify-between">
@@ -46,7 +96,7 @@ function LoginPage() {
               Forgot password?
             </Link>
           </div>
-          <Input id="password" type="password" autoComplete="current-password" />
+          <Input id="password" type="password" autoComplete="current-password" value={password} onChange={(event) => setPassword(event.target.value)} />
         </div>
         <div className="flex items-center gap-2">
           <Checkbox id="remember" />
@@ -54,8 +104,8 @@ function LoginPage() {
             Keep me signed in
           </Label>
         </div>
-        <Button type="submit" className="w-full">
-          Sign in
+        <Button type="submit" className="w-full" disabled={loading}>
+          {loading ? "Signing in…" : "Sign in"}
         </Button>
       </form>
 

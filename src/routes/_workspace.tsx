@@ -1,4 +1,4 @@
-import { Outlet, createFileRoute, useRouterState } from "@tanstack/react-router";
+import { Outlet, createFileRoute, redirect, useRouterState } from "@tanstack/react-router";
 import { useState } from "react";
 
 import { AppHeader } from "@/components/layout/app-header";
@@ -7,12 +7,25 @@ import { Sheet, SheetContent, SheetTitle } from "@/components/ui/sheet";
 import { navigation } from "@/config/navigation";
 import { WorkspaceProvider } from "@/contexts/workspace";
 import { cn } from "@/lib/utils";
+import { supabase } from "@/integrations/supabase/client";
 
 /**
  * Business workspace shell: persistent sidebar + header + content.
  * Auth guards and workspace loading attach here in later sprints.
  */
 export const Route = createFileRoute("/_workspace")({
+  ssr: false,
+  beforeLoad: async () => {
+    const { data, error } = await supabase.auth.getUser();
+    if (error || !data.user) {
+      throw redirect({ to: "/auth/login", search: { reason: "expired" } });
+    }
+
+    const { data: workspaces } = await supabase.from("workspaces").select("id").limit(1);
+    if (!workspaces?.length) {
+      throw redirect({ to: "/auth/create-workspace" });
+    }
+  },
   component: WorkspaceLayout,
 });
 

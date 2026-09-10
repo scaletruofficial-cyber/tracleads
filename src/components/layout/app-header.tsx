@@ -1,5 +1,6 @@
-import { Link } from "@tanstack/react-router";
+import { Link, useNavigate } from "@tanstack/react-router";
 import { Bell, LogOut, Menu, Settings, User } from "lucide-react";
+import { useQueryClient } from "@tanstack/react-query";
 
 import { SearchInput } from "@/components/app/search-input";
 import { Button } from "@/components/ui/button";
@@ -13,6 +14,7 @@ import {
 } from "@/components/ui/dropdown-menu";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 import { useWorkspace } from "@/contexts/workspace";
+import { useAuth } from "@/contexts/auth";
 
 type AppHeaderProps = {
   title: string;
@@ -23,6 +25,16 @@ type AppHeaderProps = {
 
 export function AppHeader({ title, context, onOpenNav }: AppHeaderProps) {
   const { user, workspace } = useWorkspace();
+  const { signOut } = useAuth();
+  const navigate = useNavigate();
+  const queryClient = useQueryClient();
+
+  async function handleSignOut() {
+    await queryClient.cancelQueries();
+    queryClient.clear();
+    await signOut();
+    await navigate({ to: "/auth/login", replace: true });
+  }
 
   return (
     <header className="sticky top-0 z-30 flex h-16 shrink-0 items-center gap-3 border-b border-border bg-card/95 px-4 backdrop-blur lg:px-6">
@@ -94,11 +106,9 @@ export function AppHeader({ title, context, onOpenNav }: AppHeaderProps) {
             </Link>
           </DropdownMenuItem>
           <DropdownMenuSeparator />
-          <DropdownMenuItem asChild>
-            <Link to="/auth/login">
-              <LogOut className="size-4" />
-              Sign out
-            </Link>
+          <DropdownMenuItem onSelect={() => void handleSignOut()}>
+            <LogOut className="size-4" />
+            Sign out
           </DropdownMenuItem>
         </DropdownMenuContent>
       </DropdownMenu>
