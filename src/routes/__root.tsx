@@ -115,7 +115,7 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
   shellComponent: RootShell,
   component: RootComponent,
   notFoundComponent: NotFoundComponent,
-  errorComponent: ErrorComponent,
+  errorComponent: () => <ErrorComponent error={new Error("Unable to load this page.")} reset={() => undefined} />,
 });
 
 function RootShell({ children }: { children: ReactNode }) {

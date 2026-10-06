@@ -53,8 +53,8 @@ export function WorkspaceProvider({ children }: { children: ReactNode }) {
         .order("created_at", { ascending: true }),
     ]);
 
-    const metadataName = typeof authUser.user_metadata?.full_name === "string"
-      ? authUser.user_metadata.full_name.trim()
+    const metadataName = typeof authUser.user_metadata?.["full_name"] === "string"
+      ? authUser.user_metadata["full_name"].trim()
       : "";
     const name = profile?.full_name?.trim() || metadataName || "Your account";
 
@@ -90,7 +90,8 @@ export function WorkspaceProvider({ children }: { children: ReactNode }) {
       plan: "Business trial",
       initials: "TW",
     };
-    const name = profileName || authUser?.user_metadata?.full_name || "Your account";
+    const metadataName = authUser?.user_metadata?.["full_name"];
+    const name = profileName || (typeof metadataName === "string" ? metadataName : "Your account");
     return {
       workspace,
       workspaces,
