@@ -67,7 +67,6 @@ export function WorkspaceProvider({ children }: { children: ReactNode }) {
       name: item.business_name,
       plan: item.plan === "business" ? "Business plan" : item.plan,
       initials: getInitials(item.business_name),
-      ownerId: item.owner_id,
     }));
 
     setProfileName(name);
