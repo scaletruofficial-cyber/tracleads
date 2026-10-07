@@ -8,6 +8,7 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { useAuth } from "@/contexts/auth";
 import { supabase } from "@/integrations/supabase/client";
+import { lovable } from "@/integrations/lovable";
 
 const loginSchema = z.object({
   email: z.string().trim().email("Enter a valid work email."),
@@ -31,14 +32,14 @@ export const Route = createFileRoute("/auth/login")({
 
 function LoginPage() {
   const navigate = useNavigate();
-  const { user } = useAuth();
+  const { user, loading: authLoading } = useAuth();
   const { reason } = Route.useSearch();
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [error, setError] = useState("");
   const [loading, setLoading] = useState(false);
 
-  if (user) {
+  if (!authLoading && user) {
     void navigate({ to: "/dashboard", replace: true });
   }
 
@@ -63,6 +64,22 @@ function LoginPage() {
     await navigate({ to: "/dashboard", replace: true });
   }
 
+  async function handleGoogleSignIn() {
+    setError("");
+    setLoading(true);
+    const result = await lovable.auth.signInWithOAuth("google", {
+      redirect_uri: window.location.origin,
+    });
+    setLoading(false);
+    if (result.error) {
+      setError("We couldn't start Google sign-in. Please try again.");
+      return;
+    }
+    if (!result.redirected) {
+      await navigate({ to: "/dashboard", replace: true });
+    }
+  }
+
   return (
     <div>
       <h1 className="text-page-title text-foreground">Welcome back</h1>
@@ -77,8 +94,17 @@ function LoginPage() {
       ) : null}
       {error ? <p className="mt-5 text-sm text-destructive" role="alert">{error}</p> : null}
 
+      <Button type="button" variant="secondary" className="mt-8 w-full" onClick={() => void handleGoogleSignIn()} disabled={loading}>
+        Continue with Google
+      </Button>
+      <div className="my-5 flex items-center gap-3 text-xs text-muted-foreground">
+        <span className="h-px flex-1 bg-border" />
+        <span>or use your email</span>
+        <span className="h-px flex-1 bg-border" />
+      </div>
+
       <form
-        className="mt-8 space-y-4"
+        className="space-y-4"
         onSubmit={handleSubmit}
         aria-describedby="login-note"
       >
