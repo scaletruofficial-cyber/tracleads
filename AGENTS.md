@@ -8,3 +8,12 @@
 > Commits you push to the connected branch sync back to Lovable and show up in
 > the editor, so keep the branch in a working state.
 <!-- LOVABLE:END -->
+
+<!-- LOVABLE:BEGIN -->
+> [!IMPORTANT]
+> A row-level security policy must never read another RLS-protected table
+> directly. Cross-table membership checks go through `SECURITY DEFINER` helper
+> functions in `public` (`is_workspace_member`, `owns_workspace`), so a policy on
+> one table does not re-trigger the other table's policies — that recursion makes
+> every read of those tables fail.
+<!-- LOVABLE:END -->
