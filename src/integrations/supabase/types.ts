@@ -39,18 +39,21 @@ export type Database = {
         Row: {
           created_at: string
           id: string
+          role: string
           user_id: string
           workspace_id: string
         }
         Insert: {
           created_at?: string
           id?: string
+          role?: string
           user_id: string
           workspace_id: string
         }
         Update: {
           created_at?: string
           id?: string
+          role?: string
           user_id?: string
           workspace_id?: string
         }
@@ -105,7 +108,14 @@ export type Database = {
       [_ in never]: never
     }
     Functions: {
-      [_ in never]: never
+      is_workspace_member: {
+        Args: { _user_id: string; _workspace_id: string }
+        Returns: boolean
+      }
+      owns_workspace: {
+        Args: { _user_id: string; _workspace_id: string }
+        Returns: boolean
+      }
     }
     Enums: {
       [_ in never]: never

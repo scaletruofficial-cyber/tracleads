@@ -3,9 +3,10 @@ import { useState } from "react";
 
 import { AppHeader } from "@/components/layout/app-header";
 import { AppSidebar } from "@/components/layout/app-sidebar";
+import { Button } from "@/components/ui/button";
 import { Sheet, SheetContent, SheetTitle } from "@/components/ui/sheet";
 import { navigation } from "@/config/navigation";
-import { WorkspaceProvider } from "@/contexts/workspace";
+import { WorkspaceProvider, useWorkspace } from "@/contexts/workspace";
 import { cn } from "@/lib/utils";
 import { supabase } from "@/integrations/supabase/client";
 
@@ -63,11 +64,40 @@ function WorkspaceLayout() {
 
         <div className="flex min-w-0 flex-1 flex-col">
           <AppHeader title={title} onOpenNav={() => setMobileNavOpen(true)} />
+          <WorkspaceErrorBanner />
           <main className="flex-1">
             <Outlet />
           </main>
         </div>
       </div>
     </WorkspaceProvider>
+  );
+}
+
+/**
+ * Surfaces workspace loading failures instead of silently showing an empty
+ * workspace. Dismissible so a stale message never blocks the page.
+ */
+function WorkspaceErrorBanner() {
+  const { error, refresh } = useWorkspace();
+  const [dismissed, setDismissed] = useState(false);
+
+  if (!error || dismissed) {
+    return null;
+  }
+
+  return (
+    <div
+      role="alert"
+      className="flex flex-wrap items-center gap-3 border-b border-warning/30 bg-warning-soft px-4 py-2.5 lg:px-6"
+    >
+      <p className="min-w-0 flex-1 text-sm text-foreground">{error}</p>
+      <Button size="sm" variant="secondary" onClick={() => void refresh()}>
+        Try again
+      </Button>
+      <Button size="sm" variant="ghost" onClick={() => setDismissed(true)}>
+        Dismiss
+      </Button>
+    </div>
   );
 }
