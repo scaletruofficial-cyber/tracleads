@@ -9,12 +9,7 @@ import {
 } from "react";
 
 import { useAuth } from "@/contexts/auth";
-import {
-  getInitials,
-  planLabel,
-  roleLabel,
-  type WorkspaceRole,
-} from "@/lib/workspace-display";
+import { getInitials, roleLabel, type WorkspaceRole } from "@/lib/workspace-display";
 import { supabase } from "@/integrations/supabase/client";
 
 export type Workspace = {
@@ -167,5 +162,3 @@ export function useWorkspace() {
   }
   return context;
 }
-
-export { planLabel, roleLabel };

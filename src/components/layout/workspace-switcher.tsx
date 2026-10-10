@@ -9,11 +9,12 @@ import {
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
 import { useWorkspace } from "@/contexts/workspace";
+import { planLabel, roleLabel } from "@/lib/workspace-display";
 import { cn } from "@/lib/utils";
 
 /**
- * Workspace identity + switcher UI. Selection is local to Sprint 0; a later
- * sprint swaps the provider for real workspace data.
+ * Workspace identity + switcher. The workspace list, the current user's role in
+ * each workspace and the trial state all come from the workspace context.
  */
 export function WorkspaceSwitcher({ collapsed = false }: { collapsed?: boolean }) {
   const { workspace, workspaces, setWorkspaceId } = useWorkspace();
@@ -34,7 +35,9 @@ export function WorkspaceSwitcher({ collapsed = false }: { collapsed?: boolean }
           <>
             <span className="min-w-0 flex-1">
               <span className="block truncate text-label text-foreground">{workspace.name}</span>
-              <span className="block truncate text-xs text-muted-foreground">{workspace.plan}</span>
+              <span className="block truncate text-xs text-muted-foreground">
+                {planLabel(workspace)}
+              </span>
             </span>
             <ChevronsUpDown className="size-4 shrink-0 text-muted-foreground" />
           </>
@@ -54,7 +57,12 @@ export function WorkspaceSwitcher({ collapsed = false }: { collapsed?: boolean }
             <span className="flex size-7 items-center justify-center rounded-md bg-primary-soft text-[11px] font-semibold text-primary-deep">
               {item.initials}
             </span>
-            <span className="min-w-0 flex-1 truncate">{item.name}</span>
+            <span className="min-w-0 flex-1">
+              <span className="block truncate">{item.name}</span>
+              <span className="block truncate text-xs text-muted-foreground">
+                {roleLabel(item.role)}
+              </span>
+            </span>
             {item.id === workspace.id ? <Check className="size-4 text-primary" /> : null}
           </DropdownMenuItem>
         ))}
