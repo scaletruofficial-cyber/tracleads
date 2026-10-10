@@ -1,6 +1,20 @@
-import { createContext, useContext, useEffect, useMemo, useState, type ReactNode } from "react";
+import {
+  createContext,
+  useCallback,
+  useContext,
+  useEffect,
+  useMemo,
+  useState,
+  type ReactNode,
+} from "react";
 
 import { useAuth } from "@/contexts/auth";
+import {
+  getInitials,
+  planLabel,
+  roleLabel,
+  type WorkspaceRole,
+} from "@/lib/workspace-display";
 import { supabase } from "@/integrations/supabase/client";
 
 export type Workspace = {
@@ -8,6 +22,8 @@ export type Workspace = {
   name: string;
   plan: string;
   initials: string;
+  role: WorkspaceRole;
+  trialEndsAt: string | null;
 };
 
 export type WorkspaceUser = {
@@ -24,10 +40,20 @@ type WorkspaceContextValue = {
   user: WorkspaceUser;
   setWorkspaceId: (id: string) => void;
   loading: boolean;
+  error: string | null;
   refresh: () => Promise<void>;
 };
 
 const WorkspaceContext = createContext<WorkspaceContextValue | null>(null);
+
+const EMPTY_WORKSPACE: Workspace = {
+  id: "empty-workspace",
+  name: "Your workspace",
+  plan: "business",
+  initials: "TW",
+  role: "member",
+  trialEndsAt: null,
+};
 
 export function WorkspaceProvider({ children }: { children: ReactNode }) {
   const { user: authUser } = useAuth();
@@ -35,38 +61,64 @@ export function WorkspaceProvider({ children }: { children: ReactNode }) {
   const [workspaces, setWorkspaces] = useState<Workspace[]>([]);
   const [profileName, setProfileName] = useState("");
   const [loading, setLoading] = useState(true);
+  const [error, setError] = useState<string | null>(null);
 
-  const refresh = async () => {
+  const refresh = useCallback(async () => {
     if (!authUser) {
       setWorkspaces([]);
       setProfileName("");
+      setError(null);
       setLoading(false);
       return;
     }
 
     setLoading(true);
-    const [{ data: profile }, { data: workspaceRows }] = await Promise.all([
+    setError(null);
+
+    const [profileResult, workspaceResult, memberResult] = await Promise.all([
       supabase.from("profiles").select("full_name").eq("id", authUser.id).maybeSingle(),
       supabase
         .from("workspaces")
-        .select("id, business_name, plan, owner_id")
+        .select("id, business_name, plan, owner_id, trial_ends_at")
         .order("created_at", { ascending: true }),
+      supabase.from("workspace_members").select("workspace_id, role").eq("user_id", authUser.id),
     ]);
 
-    const metadataName = typeof authUser.user_metadata?.["full_name"] === "string"
-      ? authUser.user_metadata["full_name"].trim()
-      : "";
-    const name = profile?.full_name?.trim() || metadataName || "Your account";
-
-    if (!profile) {
-      await supabase.from("profiles").upsert({ id: authUser.id, full_name: name });
+    if (workspaceResult.error) {
+      setError("We couldn't load your workspaces. Check your connection and try again.");
+    } else if (memberResult.error) {
+      setError("We couldn't load your workspace roles. Check your connection and try again.");
     }
 
-    const nextWorkspaces = (workspaceRows ?? []).map((item) => ({
+    const metadataName =
+      typeof authUser.user_metadata?.["full_name"] === "string"
+        ? String(authUser.user_metadata["full_name"]).trim()
+        : "";
+    const name = profileResult.data?.full_name?.trim() || metadataName || "Your account";
+
+    if (profileResult.error) {
+      setError("We couldn't load your profile name, so some names may look incomplete.");
+    } else if (!profileResult.data) {
+      const { error: upsertError } = await supabase
+        .from("profiles")
+        .upsert({ id: authUser.id, full_name: name });
+
+      if (upsertError) {
+        setError("We couldn't save your profile name. Your workspace still works as normal.");
+      }
+    }
+
+    const roles = new Map(
+      (memberResult.data ?? []).map((row) => [row.workspace_id, row.role as WorkspaceRole]),
+    );
+
+    const nextWorkspaces: Workspace[] = (workspaceResult.data ?? []).map((item) => ({
       id: item.id,
       name: item.business_name,
-      plan: item.plan === "business" ? "Business plan" : item.plan,
+      plan: item.plan,
       initials: getInitials(item.business_name),
+      role: roles.get(item.id) ?? (item.owner_id === authUser.id ? "owner" : "member"),
+      trialEndsAt: item.trial_ends_at,
     }));
 
     setProfileName(name);
@@ -77,21 +129,17 @@ export function WorkspaceProvider({ children }: { children: ReactNode }) {
         : nextWorkspaces[0]?.id ?? null,
     );
     setLoading(false);
-  };
+  }, [authUser]);
 
   useEffect(() => {
     void refresh();
-  }, [authUser?.id]);
+  }, [refresh]);
 
   const value = useMemo<WorkspaceContextValue>(() => {
-    const workspace = workspaces.find((item) => item.id === workspaceId) ?? {
-      id: "empty-workspace",
-      name: "Your workspace",
-      plan: "Business trial",
-      initials: "TW",
-    };
+    const workspace = workspaces.find((item) => item.id === workspaceId) ?? EMPTY_WORKSPACE;
     const metadataName = authUser?.user_metadata?.["full_name"];
     const name = profileName || (typeof metadataName === "string" ? metadataName : "Your account");
+
     return {
       workspace,
       workspaces,
@@ -99,25 +147,17 @@ export function WorkspaceProvider({ children }: { children: ReactNode }) {
         id: authUser?.id ?? "",
         name,
         email: authUser?.email ?? "",
-        role: workspace.id === "empty-workspace" ? "Workspace owner" : "Workspace owner",
+        role: workspace.id === EMPTY_WORKSPACE.id ? "No workspace yet" : roleLabel(workspace.role),
         initials: getInitials(name),
       },
       setWorkspaceId,
       loading,
+      error,
       refresh,
     };
-  }, [authUser, loading, profileName, refresh, workspaceId, workspaces]);
+  }, [authUser, error, loading, profileName, refresh, workspaceId, workspaces]);
 
   return <WorkspaceContext.Provider value={value}>{children}</WorkspaceContext.Provider>;
-}
-
-function getInitials(value: string) {
-  return value
-    .split(/\s+/)
-    .filter(Boolean)
-    .slice(0, 2)
-    .map((part) => part[0]?.toUpperCase() ?? "")
-    .join("") || "TW";
 }
 
 export function useWorkspace() {
@@ -127,3 +167,5 @@ export function useWorkspace() {
   }
   return context;
 }
+
+export { planLabel, roleLabel };
