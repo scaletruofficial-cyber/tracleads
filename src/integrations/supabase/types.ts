@@ -35,25 +35,105 @@ export type Database = {
         }
         Relationships: []
       }
+      role_permissions: {
+        Row: {
+          permission: string
+          role: string
+        }
+        Insert: {
+          permission: string
+          role: string
+        }
+        Update: {
+          permission?: string
+          role?: string
+        }
+        Relationships: []
+      }
+      workspace_invitations: {
+        Row: {
+          accepted_at: string | null
+          created_at: string
+          email: string
+          expires_at: string
+          full_name: string
+          id: string
+          invited_by: string
+          message: string | null
+          role: string
+          status: string
+          token: string
+          workspace_id: string
+        }
+        Insert: {
+          accepted_at?: string | null
+          created_at?: string
+          email: string
+          expires_at?: string
+          full_name: string
+          id?: string
+          invited_by: string
+          message?: string | null
+          role: string
+          status?: string
+          token?: string
+          workspace_id: string
+        }
+        Update: {
+          accepted_at?: string | null
+          created_at?: string
+          email?: string
+          expires_at?: string
+          full_name?: string
+          id?: string
+          invited_by?: string
+          message?: string | null
+          role?: string
+          status?: string
+          token?: string
+          workspace_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "workspace_invitations_workspace_id_fkey"
+            columns: ["workspace_id"]
+            isOneToOne: false
+            referencedRelation: "workspaces"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       workspace_members: {
         Row: {
           created_at: string
+          email: string
+          full_name: string
           id: string
+          joined_at: string
           role: string
+          status: string
           user_id: string
           workspace_id: string
         }
         Insert: {
           created_at?: string
+          email?: string
+          full_name?: string
           id?: string
+          joined_at?: string
           role?: string
+          status?: string
           user_id: string
           workspace_id: string
         }
         Update: {
           created_at?: string
+          email?: string
+          full_name?: string
           id?: string
+          joined_at?: string
           role?: string
+          status?: string
           user_id?: string
           workspace_id?: string
         }
@@ -108,13 +188,55 @@ export type Database = {
       [_ in never]: never
     }
     Functions: {
+      accept_invitation: { Args: { _token: string }; Returns: string }
+      cancel_invitation: {
+        Args: { _invitation_id: string }
+        Returns: undefined
+      }
+      change_member_role: {
+        Args: { _member_id: string; _role: string }
+        Returns: undefined
+      }
+      get_invitation: {
+        Args: { _token: string }
+        Returns: {
+          email: string
+          expires_at: string
+          full_name: string
+          inviter_name: string
+          message: string
+          role: string
+          status: string
+          workspace_name: string
+        }[]
+      }
+      has_permission: {
+        Args: { _permission: string; _user_id: string; _workspace_id: string }
+        Returns: boolean
+      }
+      invite_member: {
+        Args: {
+          _email: string
+          _full_name: string
+          _message: string
+          _role: string
+          _workspace_id: string
+        }
+        Returns: string
+      }
       is_workspace_member: {
         Args: { _user_id: string; _workspace_id: string }
         Returns: boolean
       }
+      my_permissions: { Args: { _workspace_id: string }; Returns: string[] }
       owns_workspace: {
         Args: { _user_id: string; _workspace_id: string }
         Returns: boolean
+      }
+      resend_invitation: { Args: { _invitation_id: string }; Returns: string }
+      set_member_status: {
+        Args: { _member_id: string; _status: string }
+        Returns: undefined
       }
     }
     Enums: {
