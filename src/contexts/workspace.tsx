@@ -37,6 +37,10 @@ type WorkspaceContextValue = {
   loading: boolean;
   error: string | null;
   refresh: () => Promise<void>;
+  /** Permission keys granted by the backend for the current workspace. */
+  permissions: Set<string>;
+  permissionsLoading: boolean;
+  can: (permission: string) => boolean;
 };
 
 const WorkspaceContext = createContext<WorkspaceContextValue | null>(null);
@@ -46,7 +50,7 @@ const EMPTY_WORKSPACE: Workspace = {
   name: "Your workspace",
   plan: "business",
   initials: "TW",
-  role: "member",
+  role: "viewer",
   trialEndsAt: null,
 };
 
@@ -112,7 +116,7 @@ export function WorkspaceProvider({ children }: { children: ReactNode }) {
       name: item.business_name,
       plan: item.plan,
       initials: getInitials(item.business_name),
-      role: roles.get(item.id) ?? (item.owner_id === authUser.id ? "owner" : "member"),
+      role: roles.get(item.id) ?? (item.owner_id === authUser.id ? "owner" : "viewer"),
       trialEndsAt: item.trial_ends_at,
     }));
 
@@ -129,6 +133,27 @@ export function WorkspaceProvider({ children }: { children: ReactNode }) {
   useEffect(() => {
     void refresh();
   }, [refresh]);
+
+  const [permissions, setPermissions] = useState<Set<string>>(new Set());
+  const [permissionsLoading, setPermissionsLoading] = useState(true);
+
+  useEffect(() => {
+    if (!workspaceId) {
+      setPermissions(new Set());
+      setPermissionsLoading(loading);
+      return;
+    }
+    let cancelled = false;
+    setPermissionsLoading(true);
+    void supabase.rpc("my_permissions", { _workspace_id: workspaceId }).then(({ data }) => {
+      if (cancelled) return;
+      setPermissions(new Set((data as string[] | null) ?? []));
+      setPermissionsLoading(false);
+    });
+    return () => {
+      cancelled = true;
+    };
+  }, [workspaceId, workspaces, loading]);
 
   const value = useMemo<WorkspaceContextValue>(() => {
     const workspace = workspaces.find((item) => item.id === workspaceId) ?? EMPTY_WORKSPACE;
@@ -149,8 +174,11 @@ export function WorkspaceProvider({ children }: { children: ReactNode }) {
       loading,
       error,
       refresh,
+      permissions,
+      permissionsLoading,
+      can: (permission: string) => permissions.has(permission),
     };
-  }, [authUser, error, loading, profileName, refresh, workspaceId, workspaces]);
+  }, [authUser, error, loading, profileName, refresh, workspaceId, workspaces, permissions, permissionsLoading]);
 
   return <WorkspaceContext.Provider value={value}>{children}</WorkspaceContext.Provider>;
 }

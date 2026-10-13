@@ -7,14 +7,15 @@ const DAY = 86_400_000;
 
 describe("roleLabel", () => {
   it("names every workspace role the backend allows", () => {
-    expect(roleLabel("owner")).toBe("Workspace owner");
-    expect(roleLabel("admin")).toBe("Admin");
-    expect(roleLabel("member")).toBe("Team member");
-    expect(roleLabel("viewer")).toBe("Read-only");
+    expect(roleLabel("owner")).toBe("Business Owner/Admin");
+    expect(roleLabel("manager")).toBe("Manager");
+    expect(roleLabel("sales_agent")).toBe("Sales Agent");
+    expect(roleLabel("support_staff")).toBe("Support Staff");
+    expect(roleLabel("viewer")).toBe("Viewer");
   });
 
-  it("falls back to Team member for an unknown role", () => {
-    expect(roleLabel("superadmin" as never)).toBe("Team member");
+  it("falls back to Viewer for an unknown role", () => {
+    expect(roleLabel("superadmin" as never)).toBe("Viewer");
   });
 });
 
