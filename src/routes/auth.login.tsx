@@ -39,9 +39,11 @@ function LoginPage() {
   const [error, setError] = useState("");
   const [loading, setLoading] = useState(false);
 
-  if (!authLoading && user) {
-    void navigate({ to: "/dashboard", replace: true });
-  }
+  const alreadySignedIn = !authLoading && Boolean(user);
+
+  useEffect(() => {
+    if (alreadySignedIn) void navigate({ to: "/dashboard", replace: true });
+  }, [alreadySignedIn, navigate]);
 
   async function handleSubmit(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault();
