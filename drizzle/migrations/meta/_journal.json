@@ -1,34 +1,5 @@
 {
   "version": "7",
   "dialect": "postgresql",
-  "entries": [
-    {
-      "idx": 0,
-      "version": "7",
-      "when": 1788930502660,
-      "tag": "0000_create_auth_workspace_foundation",
-      "breakpoints": true
-    },
-    {
-      "idx": 1,
-      "version": "7",
-      "when": 1791619079619,
-      "tag": "0001_add_workspace_member_role",
-      "breakpoints": true
-    },
-    {
-      "idx": 2,
-      "version": "7",
-      "when": 1791619236300,
-      "tag": "0002_fix_workspace_policy_recursion",
-      "breakpoints": true
-    },
-    {
-      "idx": 3,
-      "version": "7",
-      "when": 1791791076348,
-      "tag": "0003_sprint3_roles_team",
-      "breakpoints": true
-    }
-  ]
+  "entries": []
 }
