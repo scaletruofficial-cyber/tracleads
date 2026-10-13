@@ -3,24 +3,25 @@
  * role and trial wording can be tested and reused without loading a client.
  */
 
-export type WorkspaceRole = "owner" | "admin" | "member" | "viewer";
+export type WorkspaceRole = "owner" | "manager" | "sales_agent" | "support_staff" | "viewer";
 
 export type PlanInfo = {
   plan: string;
   trialEndsAt: string | null;
 };
 
-const ROLE_LABELS: Record<WorkspaceRole, string> = {
-  owner: "Workspace owner",
-  admin: "Admin",
-  member: "Team member",
-  viewer: "Read-only",
+export const ROLE_LABELS: Record<WorkspaceRole, string> = {
+  owner: "Business Owner/Admin",
+  manager: "Manager",
+  sales_agent: "Sales Agent",
+  support_staff: "Support Staff",
+  viewer: "Viewer",
 };
 
 const MS_PER_DAY = 86_400_000;
 
 export function roleLabel(role: WorkspaceRole): string {
-  return ROLE_LABELS[role] ?? ROLE_LABELS.member;
+  return ROLE_LABELS[role] ?? ROLE_LABELS.viewer;
 }
 
 export function planLabel(workspace: PlanInfo, now: number = Date.now()): string {

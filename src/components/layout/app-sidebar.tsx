@@ -21,7 +21,11 @@ export function AppSidebar({
   onNavigate,
   showCollapseToggle = true,
 }: AppSidebarProps) {
-  const { user } = useWorkspace();
+  const { user, can, permissionsLoading } = useWorkspace();
+  // UX only: the database still enforces every permission.
+  const groups = navigation
+    .map((group) => ({ ...group, items: group.items.filter((item) => permissionsLoading || can(item.permission)) }))
+    .filter((group) => group.items.length > 0);
 
   return (
     <div className="flex h-full flex-col bg-sidebar">
@@ -63,7 +67,7 @@ export function AppSidebar({
       </div>
 
       <nav className={cn("flex-1 overflow-y-auto px-3 pb-3", collapsed && "px-2")}>
-        {navigation.map((group) => (
+        {groups.map((group) => (
           <div key={group.id} className="mb-5 last:mb-0">
             {!collapsed ? (
               <p className="px-2 pb-2 text-eyebrow text-muted-foreground">{group.label}</p>

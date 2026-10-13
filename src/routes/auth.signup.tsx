@@ -6,6 +6,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { supabase } from "@/integrations/supabase/client";
+import { getPendingInvite } from "@/lib/team";
 
 const signupSchema = z.object({
   name: z.string().trim().min(2, "Enter your full name.").max(120, "Keep your name under 120 characters."),
@@ -56,7 +57,9 @@ function SignupPage() {
       password: result.data.password,
       options: {
         data: { full_name: result.data.name },
-        emailRedirectTo: window.location.origin,
+        emailRedirectTo: getPendingInvite()
+          ? `${window.location.origin}/invite/${getPendingInvite()}`
+          : window.location.origin,
       },
     });
     setLoading(false);
@@ -66,7 +69,7 @@ function SignupPage() {
     }
 
     if (data.session) {
-      await navigate({ to: "/auth/create-workspace" });
+      await navigate({ to: "/dashboard" });
       return;
     }
     await navigate({ to: "/auth/verify-email", search: { email: result.data.email } });

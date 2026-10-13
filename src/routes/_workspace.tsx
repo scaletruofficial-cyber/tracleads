@@ -9,6 +9,7 @@ import { navigation } from "@/config/navigation";
 import { WorkspaceProvider, useWorkspace } from "@/contexts/workspace";
 import { cn } from "@/lib/utils";
 import { supabase } from "@/integrations/supabase/client";
+import { getPendingInvite } from "@/lib/team";
 
 /**
  * Business workspace shell: persistent sidebar + header + content.
@@ -22,8 +23,22 @@ export const Route = createFileRoute("/_workspace")({
       throw redirect({ to: "/auth/login", search: { reason: "expired" } });
     }
 
+    const pendingInvite = getPendingInvite();
+    if (pendingInvite) {
+      throw redirect({ to: "/invite/$token", params: { token: pendingInvite } });
+    }
+
     const { data: workspaces } = await supabase.from("workspaces").select("id").limit(1);
     if (!workspaces?.length) {
+      const { data: memberships } = await supabase
+        .from("workspace_members")
+        .select("id")
+        .eq("user_id", data.user.id)
+        .eq("status", "inactive")
+        .limit(1);
+      if (memberships?.length) {
+        throw redirect({ to: "/no-access" });
+      }
       throw redirect({ to: "/auth/create-workspace" });
     }
   },
