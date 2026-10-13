@@ -7,6 +7,7 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { supabase } from "@/integrations/supabase/client";
+import { getPendingInvite } from "@/lib/team";
 
 const workspaceSchema = z.object({
   businessName: z.string().trim().min(2, "Enter your business name.").max(120, "Keep the business name under 120 characters."),
@@ -19,6 +20,8 @@ export const Route = createFileRoute("/auth/create-workspace")({
   beforeLoad: async () => {
     const { data, error } = await supabase.auth.getUser();
     if (error || !data.user) throw redirect({ to: "/auth/login" });
+    const pendingInvite = getPendingInvite();
+    if (pendingInvite) throw redirect({ to: "/invite/$token", params: { token: pendingInvite } });
   },
   head: () => ({
     meta: [
