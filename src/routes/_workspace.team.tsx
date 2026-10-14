@@ -1,4 +1,5 @@
 import { createFileRoute } from "@tanstack/react-router";
+import { useServerFn } from "@tanstack/react-start";
 import { Copy, MoreHorizontal, UserPlus, Users } from "lucide-react";
 import { useCallback, useEffect, useState } from "react";
 import { toast } from "sonner";
@@ -28,6 +29,7 @@ import { Sheet, SheetContent, SheetDescription, SheetHeader, SheetTitle } from "
 import { Textarea } from "@/components/ui/textarea";
 import { useWorkspace } from "@/contexts/workspace";
 import { supabase } from "@/integrations/supabase/client";
+import { inviteMemberWithEmail, resendInvitationWithEmail } from "@/lib/invite.functions";
 import {
   ASSIGNABLE_ROLES,
   friendlyTeamError,
@@ -88,6 +90,21 @@ function TeamPage() {
   const [inviteOpen, setInviteOpen] = useState(false);
   const [selected, setSelected] = useState<Row | null>(null);
   const manage = can("team.manage");
+  const resendInvite = useServerFn(resendInvitationWithEmail);
+
+  async function resend(invitationId: string) {
+    try {
+      const { emailSent } = await resendInvite({ data: { invitationId } });
+      toast.success(
+        emailSent
+          ? "Invitation renewed for 7 days and emailed again."
+          : "Invitation renewed for 7 days. The email couldn't be sent — copy the invite link instead.",
+      );
+      await load();
+    } catch (err) {
+      toast.error(friendlyTeamError({ message: err instanceof Error ? err.message : "" }));
+    }
+  }
 
   const load = useCallback(async () => {
     const [m, i] = await Promise.all([
@@ -175,13 +192,7 @@ function TeamPage() {
               >
                 Copy invite link
               </DropdownMenuItem>
-              <DropdownMenuItem
-                onSelect={() =>
-                  void run(() => supabase.rpc("resend_invitation", { _invitation_id: row.id }), "Invitation renewed for 7 days.")
-                }
-              >
-                Resend invitation
-              </DropdownMenuItem>
+              <DropdownMenuItem onSelect={() => void resend(row.id)}>Resend invitation</DropdownMenuItem>
               <DropdownMenuItem
                 className="text-destructive"
                 onSelect={() =>
@@ -363,6 +374,8 @@ function InviteDialog({
   const [error, setError] = useState("");
   const [busy, setBusy] = useState(false);
   const [token, setToken] = useState("");
+  const [emailSent, setEmailSent] = useState(false);
+  const inviteMember = useServerFn(inviteMemberWithEmail);
 
   useEffect(() => {
     if (open) {
@@ -372,6 +385,7 @@ function InviteDialog({
       setRole("sales_agent");
       setMessage("");
       setError("");
+      setEmailSent(false);
     }
   }, [open]);
 
@@ -385,22 +399,26 @@ function InviteDialog({
 
   async function send() {
     setBusy(true);
-    const { data, error: rpcError } = await supabase.rpc("invite_member", {
-      _workspace_id: workspaceId,
-      _email: email,
-      _full_name: name,
-      _role: role,
-      _message: message,
-    });
-    setBusy(false);
-    if (rpcError) {
-      setError(friendlyTeamError(rpcError));
+    try {
+      const result = await inviteMember({
+        data: {
+          workspaceId,
+          email: email.trim(),
+          fullName: name.trim(),
+          role,
+          message: message.trim() || undefined,
+        },
+      });
+      setToken(result.token);
+      setEmailSent(result.emailSent);
+      setStep("sent");
+      await onDone();
+    } catch (err) {
+      setError(friendlyTeamError({ message: err instanceof Error ? err.message : "" }));
       setStep("form");
-      return;
+    } finally {
+      setBusy(false);
     }
-    setToken(data as string);
-    setStep("sent");
-    await onDone();
   }
 
   return (
@@ -458,7 +476,9 @@ function InviteDialog({
             <DialogHeader>
               <DialogTitle>Invitation ready</DialogTitle>
               <DialogDescription>
-                Share this link with {name}. It works for 7 days and only for {email}.
+                {emailSent
+                  ? `We've emailed the invitation to ${email}. You can also share the link directly — it works for 7 days.`
+                  : `We couldn't send the email just yet, so share this link with ${name} instead. It works for 7 days and only for ${email}.`}
               </DialogDescription>
             </DialogHeader>
             <div className="flex gap-2">
