@@ -90,6 +90,21 @@ function TeamPage() {
   const [inviteOpen, setInviteOpen] = useState(false);
   const [selected, setSelected] = useState<Row | null>(null);
   const manage = can("team.manage");
+  const resendInvite = useServerFn(resendInvitationWithEmail);
+
+  async function resend(invitationId: string) {
+    try {
+      const { emailSent } = await resendInvite({ data: { invitationId } });
+      toast.success(
+        emailSent
+          ? "Invitation renewed for 7 days and emailed again."
+          : "Invitation renewed for 7 days. The email couldn't be sent — copy the invite link instead.",
+      );
+      await load();
+    } catch (err) {
+      toast.error(friendlyTeamError({ message: err instanceof Error ? err.message : "" }));
+    }
+  }
 
   const load = useCallback(async () => {
     const [m, i] = await Promise.all([
@@ -177,13 +192,7 @@ function TeamPage() {
               >
                 Copy invite link
               </DropdownMenuItem>
-              <DropdownMenuItem
-                onSelect={() =>
-                  void run(() => supabase.rpc("resend_invitation", { _invitation_id: row.id }), "Invitation renewed for 7 days.")
-                }
-              >
-                Resend invitation
-              </DropdownMenuItem>
+              <DropdownMenuItem onSelect={() => void resend(row.id)}>Resend invitation</DropdownMenuItem>
               <DropdownMenuItem
                 className="text-destructive"
                 onSelect={() =>
