@@ -1,4 +1,5 @@
 import { createFileRoute } from "@tanstack/react-router";
+import { useServerFn } from "@tanstack/react-start";
 import { Copy, MoreHorizontal, UserPlus, Users } from "lucide-react";
 import { useCallback, useEffect, useState } from "react";
 import { toast } from "sonner";
@@ -28,6 +29,7 @@ import { Sheet, SheetContent, SheetDescription, SheetHeader, SheetTitle } from "
 import { Textarea } from "@/components/ui/textarea";
 import { useWorkspace } from "@/contexts/workspace";
 import { supabase } from "@/integrations/supabase/client";
+import { inviteMemberWithEmail, resendInvitationWithEmail } from "@/lib/invite.functions";
 import {
   ASSIGNABLE_ROLES,
   friendlyTeamError,
