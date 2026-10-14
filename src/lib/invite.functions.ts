@@ -4,8 +4,9 @@ import { z } from "zod";
 
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
 import { ASSIGNABLE_ROLES } from "@/lib/team";
+import type { WorkspaceRole } from "@/lib/workspace-display";
 
-const ROLE_VALUES = ASSIGNABLE_ROLES.map((r) => r.value) as [string, ...string[]];
+const ROLE_VALUES = ASSIGNABLE_ROLES.map((r) => r.value) as [WorkspaceRole, ...WorkspaceRole[]];
 
 const inviteInput = z.object({
   workspaceId: z.string().uuid(),
@@ -21,21 +22,6 @@ function requestOrigin(): string {
   const host = getRequestHeader("x-forwarded-host") ?? url.host;
   const proto = getRequestHeader("x-forwarded-proto") ?? url.protocol.replace(":", "");
   return `${proto}://${host}`;
-}
-
-async function inviterName(
-  supabase: {
-    from: (t: string) => unknown;
-  },
-  workspaceId: string,
-  userId: string,
-): Promise<string | undefined> {
-  const { data } = await (supabase.from("workspace_members") as any)
-    .select("full_name, email")
-    .eq("workspace_id", workspaceId)
-    .eq("user_id", userId)
-    .maybeSingle();
-  return (data?.full_name as string) || (data?.email as string) || undefined;
 }
 
 export const inviteMemberWithEmail = createServerFn({ method: "POST" })
@@ -55,9 +41,14 @@ export const inviteMemberWithEmail = createServerFn({ method: "POST" })
 
     const inviteUrl = `${requestOrigin()}/invite/${token}`;
 
-    const [{ data: workspace }, inviter] = await Promise.all([
+    const [{ data: workspace }, { data: me }] = await Promise.all([
       supabase.from("workspaces").select("name").eq("id", data.workspaceId).maybeSingle(),
-      inviterName(supabase, data.workspaceId, userId),
+      supabase
+        .from("workspace_members")
+        .select("full_name, email")
+        .eq("workspace_id", data.workspaceId)
+        .eq("user_id", userId)
+        .maybeSingle(),
     ]);
 
     const { sendInvitationEmail } = await import("@/lib/invite-email.server");
@@ -65,7 +56,7 @@ export const inviteMemberWithEmail = createServerFn({ method: "POST" })
       email: data.email,
       inviteeName: data.fullName,
       workspaceName: workspace?.name,
-      inviterName: inviter,
+      inviterName: me?.full_name || me?.email,
       role: data.role,
       message: data.message,
       inviteUrl,
@@ -95,9 +86,14 @@ export const resendInvitationWithEmail = createServerFn({ method: "POST" })
 
     const inviteUrl = `${requestOrigin()}/invite/${token}`;
 
-    const [{ data: workspace }, inviter] = await Promise.all([
+    const [{ data: workspace }, { data: me }] = await Promise.all([
       supabase.from("workspaces").select("name").eq("id", invite.workspace_id).maybeSingle(),
-      inviterName(supabase, invite.workspace_id, userId),
+      supabase
+        .from("workspace_members")
+        .select("full_name, email")
+        .eq("workspace_id", invite.workspace_id)
+        .eq("user_id", userId)
+        .maybeSingle(),
     ]);
 
     const { sendInvitationEmail } = await import("@/lib/invite-email.server");
@@ -105,8 +101,8 @@ export const resendInvitationWithEmail = createServerFn({ method: "POST" })
       email: invite.email,
       inviteeName: invite.full_name,
       workspaceName: workspace?.name,
-      inviterName: inviter,
-      role: invite.role,
+      inviterName: me?.full_name || me?.email,
+      role: invite.role as WorkspaceRole,
       inviteUrl,
       idempotencyKey: `workspace-invitation-resend-${data.invitationId}-${token}`,
     });
