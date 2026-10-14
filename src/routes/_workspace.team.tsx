@@ -374,6 +374,8 @@ function InviteDialog({
   const [error, setError] = useState("");
   const [busy, setBusy] = useState(false);
   const [token, setToken] = useState("");
+  const [emailSent, setEmailSent] = useState(false);
+  const inviteMember = useServerFn(inviteMemberWithEmail);
 
   useEffect(() => {
     if (open) {
@@ -383,6 +385,7 @@ function InviteDialog({
       setRole("sales_agent");
       setMessage("");
       setError("");
+      setEmailSent(false);
     }
   }, [open]);
 
@@ -396,22 +399,26 @@ function InviteDialog({
 
   async function send() {
     setBusy(true);
-    const { data, error: rpcError } = await supabase.rpc("invite_member", {
-      _workspace_id: workspaceId,
-      _email: email,
-      _full_name: name,
-      _role: role,
-      _message: message,
-    });
-    setBusy(false);
-    if (rpcError) {
-      setError(friendlyTeamError(rpcError));
+    try {
+      const result = await inviteMember({
+        data: {
+          workspaceId,
+          email: email.trim(),
+          fullName: name.trim(),
+          role,
+          message: message.trim() || undefined,
+        },
+      });
+      setToken(result.token);
+      setEmailSent(result.emailSent);
+      setStep("sent");
+      await onDone();
+    } catch (err) {
+      setError(friendlyTeamError({ message: err instanceof Error ? err.message : "" }));
       setStep("form");
-      return;
+    } finally {
+      setBusy(false);
     }
-    setToken(data as string);
-    setStep("sent");
-    await onDone();
   }
 
   return (
@@ -469,7 +476,9 @@ function InviteDialog({
             <DialogHeader>
               <DialogTitle>Invitation ready</DialogTitle>
               <DialogDescription>
-                Share this link with {name}. It works for 7 days and only for {email}.
+                {emailSent
+                  ? `We've emailed the invitation to ${email}. You can also share the link directly — it works for 7 days.`
+                  : `We couldn't send the email just yet, so share this link with ${name} instead. It works for 7 days and only for ${email}.`}
               </DialogDescription>
             </DialogHeader>
             <div className="flex gap-2">
