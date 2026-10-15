@@ -10,10 +10,10 @@ import type { WorkspaceRole } from "@/lib/workspace-display";
 export async function sendInvitationEmail(params: {
   email: string;
   inviteeName: string;
-  workspaceName?: string;
-  inviterName?: string;
+  workspaceName?: string | undefined;
+  inviterName?: string | undefined;
   role: WorkspaceRole;
-  message?: string;
+  message?: string | undefined;
   inviteUrl: string;
   idempotencyKey: string;
 }): Promise<boolean> {
