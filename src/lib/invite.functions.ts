@@ -42,7 +42,7 @@ export const inviteMemberWithEmail = createServerFn({ method: "POST" })
     const inviteUrl = `${requestOrigin()}/invite/${token}`;
 
     const [{ data: workspace }, { data: me }] = await Promise.all([
-      supabase.from("workspaces").select("name").eq("id", data.workspaceId).maybeSingle(),
+      supabase.from("workspaces").select("business_name").eq("id", data.workspaceId).maybeSingle(),
       supabase
         .from("workspace_members")
         .select("full_name, email")
@@ -55,7 +55,7 @@ export const inviteMemberWithEmail = createServerFn({ method: "POST" })
     const emailSent = await sendInvitationEmail({
       email: data.email,
       inviteeName: data.fullName,
-      workspaceName: workspace?.name,
+      workspaceName: workspace?.business_name,
       inviterName: me?.full_name || me?.email,
       role: data.role,
       message: data.message,
@@ -87,7 +87,7 @@ export const resendInvitationWithEmail = createServerFn({ method: "POST" })
     const inviteUrl = `${requestOrigin()}/invite/${token}`;
 
     const [{ data: workspace }, { data: me }] = await Promise.all([
-      supabase.from("workspaces").select("name").eq("id", invite.workspace_id).maybeSingle(),
+      supabase.from("workspaces").select("business_name").eq("id", invite.workspace_id).maybeSingle(),
       supabase
         .from("workspace_members")
         .select("full_name, email")
@@ -100,7 +100,7 @@ export const resendInvitationWithEmail = createServerFn({ method: "POST" })
     const emailSent = await sendInvitationEmail({
       email: invite.email,
       inviteeName: invite.full_name,
-      workspaceName: workspace?.name,
+      workspaceName: workspace?.business_name,
       inviterName: me?.full_name || me?.email,
       role: invite.role as WorkspaceRole,
       inviteUrl,
