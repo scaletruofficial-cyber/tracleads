@@ -46,7 +46,7 @@ export async function sendTemplateEmail(
         purpose: "transactional",
         ...(options.idempotencyKey ? { idempotency_key: options.idempotencyKey } : {}),
       },
-      { apiKey, idempotencyKey: options.idempotencyKey },
+      { apiKey, ...(options.idempotencyKey ? { idempotencyKey: options.idempotencyKey } : {}) },
     );
     return { sent: true };
   } catch (error) {
