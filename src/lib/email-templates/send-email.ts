@@ -18,7 +18,7 @@ export const FROM_DOMAIN = "";
 export type SendTemplateResult = { sent: true } | { sent: false; reason: "recipient_suppressed" };
 
 export async function sendTemplateEmail(
-  templateName: keyof TEMPLATES & string,
+  templateName: string,
   to: string,
   options: { templateData?: Record<string, unknown>; idempotencyKey?: string } = {},
 ): Promise<SendTemplateResult> {
@@ -44,7 +44,7 @@ export async function sendTemplateEmail(
         html,
         text,
         purpose: "transactional",
-        idempotency_key: options.idempotencyKey,
+        ...(options.idempotencyKey ? { idempotency_key: options.idempotencyKey } : {}),
       },
       { apiKey, idempotencyKey: options.idempotencyKey },
     );

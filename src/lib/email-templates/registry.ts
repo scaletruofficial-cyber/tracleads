@@ -11,6 +11,6 @@ export interface TemplateEntry {
   to?: string;
 }
 
-export const TEMPLATES = {
+export const TEMPLATES: Record<string, TemplateEntry> = {
   "workspace-invitation": workspaceInvitation,
-} satisfies Record<string, TemplateEntry>;
+};
