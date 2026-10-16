@@ -14,6 +14,122 @@ export type Database = {
   }
   public: {
     Tables: {
+      lead_follow_ups: {
+        Row: {
+          created_at: string
+          created_by: string
+          created_by_name: string
+          id: string
+          lead_id: string
+          next_follow_up_at: string | null
+          note: string
+          workspace_id: string
+        }
+        Insert: {
+          created_at?: string
+          created_by: string
+          created_by_name?: string
+          id?: string
+          lead_id: string
+          next_follow_up_at?: string | null
+          note: string
+          workspace_id: string
+        }
+        Update: {
+          created_at?: string
+          created_by?: string
+          created_by_name?: string
+          id?: string
+          lead_id?: string
+          next_follow_up_at?: string | null
+          note?: string
+          workspace_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "lead_follow_ups_lead_id_fkey"
+            columns: ["lead_id"]
+            isOneToOne: false
+            referencedRelation: "leads"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "lead_follow_ups_workspace_id_fkey"
+            columns: ["workspace_id"]
+            isOneToOne: false
+            referencedRelation: "workspaces"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      leads: {
+        Row: {
+          assigned_to: string | null
+          company_name: string | null
+          created_at: string
+          created_by: string
+          email: string | null
+          id: string
+          inquiry: string | null
+          name: string
+          next_follow_up_at: string | null
+          notes: string | null
+          phone: string | null
+          source: string
+          source_detail: string | null
+          status: string
+          updated_at: string
+          updated_by: string | null
+          workspace_id: string
+        }
+        Insert: {
+          assigned_to?: string | null
+          company_name?: string | null
+          created_at?: string
+          created_by: string
+          email?: string | null
+          id?: string
+          inquiry?: string | null
+          name: string
+          next_follow_up_at?: string | null
+          notes?: string | null
+          phone?: string | null
+          source?: string
+          source_detail?: string | null
+          status?: string
+          updated_at?: string
+          updated_by?: string | null
+          workspace_id: string
+        }
+        Update: {
+          assigned_to?: string | null
+          company_name?: string | null
+          created_at?: string
+          created_by?: string
+          email?: string | null
+          id?: string
+          inquiry?: string | null
+          name?: string
+          next_follow_up_at?: string | null
+          notes?: string | null
+          phone?: string | null
+          source?: string
+          source_detail?: string | null
+          status?: string
+          updated_at?: string
+          updated_by?: string | null
+          workspace_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "leads_workspace_id_fkey"
+            columns: ["workspace_id"]
+            isOneToOne: false
+            referencedRelation: "workspaces"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       profiles: {
         Row: {
           created_at: string
@@ -189,6 +305,26 @@ export type Database = {
     }
     Functions: {
       accept_invitation: { Args: { _token: string }; Returns: string }
+      add_lead_follow_up: {
+        Args: { _lead_id: string; _next_follow_up_at: string; _note: string }
+        Returns: string
+      }
+      assert_lead_assignee: {
+        Args: { _user_id: string; _workspace_id: string }
+        Returns: undefined
+      }
+      assign_lead: {
+        Args: { _assigned_to: string; _lead_id: string }
+        Returns: undefined
+      }
+      can_edit_lead: {
+        Args: { _lead_id: string; _user_id: string }
+        Returns: boolean
+      }
+      can_follow_up_lead: {
+        Args: { _lead_id: string; _user_id: string }
+        Returns: boolean
+      }
       cancel_invitation: {
         Args: { _invitation_id: string }
         Returns: undefined
@@ -196,6 +332,24 @@ export type Database = {
       change_member_role: {
         Args: { _member_id: string; _role: string }
         Returns: undefined
+      }
+      create_lead: {
+        Args: {
+          _assigned_to: string
+          _company_name: string
+          _email: string
+          _follow_up_note: string
+          _inquiry: string
+          _name: string
+          _next_follow_up_at: string
+          _notes: string
+          _phone: string
+          _source: string
+          _source_detail: string
+          _status: string
+          _workspace_id: string
+        }
+        Returns: string
       }
       get_invitation: {
         Args: { _token: string }
@@ -236,6 +390,10 @@ export type Database = {
       resend_invitation: { Args: { _invitation_id: string }; Returns: string }
       set_member_status: {
         Args: { _member_id: string; _status: string }
+        Returns: undefined
+      }
+      update_lead: {
+        Args: { _changes: Json; _lead_id: string }
         Returns: undefined
       }
     }
