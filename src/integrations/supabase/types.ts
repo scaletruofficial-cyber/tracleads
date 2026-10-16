@@ -382,6 +382,16 @@ export type Database = {
         Args: { _user_id: string; _workspace_id: string }
         Returns: boolean
       }
+      lead_assignees: {
+        Args: { _workspace_id: string }
+        Returns: {
+          email: string
+          full_name: string
+          role: string
+          status: string
+          user_id: string
+        }[]
+      }
       my_permissions: { Args: { _workspace_id: string }; Returns: string[] }
       owns_workspace: {
         Args: { _user_id: string; _workspace_id: string }
