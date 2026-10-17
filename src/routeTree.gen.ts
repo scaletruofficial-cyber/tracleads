@@ -39,6 +39,7 @@ import { Route as AuthResetPasswordRouteImport } from './routes/auth.reset-passw
 import { Route as AuthSignupRouteImport } from './routes/auth.signup'
 import { Route as AuthVerifyEmailRouteImport } from './routes/auth.verify-email'
 import { Route as InviteTokenRouteImport } from './routes/invite.$token'
+import { Route as WorkspaceLeadsLeadIdRouteImport } from './routes/_workspace.leads_.$leadId'
 import { Route as LovableEmailTransactionalPreviewRouteImport } from './routes/lovable/email/transactional/preview'
 
 const SiteRoute = SiteRouteImport.update({
@@ -189,6 +190,11 @@ const InviteTokenRoute = InviteTokenRouteImport.update({
   path: '/invite/$token',
   getParentRoute: () => rootRouteImport,
 } as any)
+const WorkspaceLeadsLeadIdRoute = WorkspaceLeadsLeadIdRouteImport.update({
+  id: '/leads_/$leadId',
+  path: '/leads/$leadId',
+  getParentRoute: () => WorkspaceRoute,
+} as any)
 const LovableEmailTransactionalPreviewRoute =
   LovableEmailTransactionalPreviewRouteImport.update({
     id: '/lovable/email/transactional/preview',
@@ -225,6 +231,7 @@ export interface FileRoutesByFullPath {
   '/auth/signup': typeof AuthSignupRoute
   '/auth/verify-email': typeof AuthVerifyEmailRoute
   '/invite/$token': typeof InviteTokenRoute
+  '/leads/$leadId': typeof WorkspaceLeadsLeadIdRoute
   '/lovable/email/transactional/preview': typeof LovableEmailTransactionalPreviewRoute
 }
 export interface FileRoutesByTo {
@@ -256,6 +263,7 @@ export interface FileRoutesByTo {
   '/auth/signup': typeof AuthSignupRoute
   '/auth/verify-email': typeof AuthVerifyEmailRoute
   '/invite/$token': typeof InviteTokenRoute
+  '/leads/$leadId': typeof WorkspaceLeadsLeadIdRoute
   '/lovable/email/transactional/preview': typeof LovableEmailTransactionalPreviewRoute
 }
 export interface FileRoutesById {
@@ -290,6 +298,7 @@ export interface FileRoutesById {
   '/auth/verify-email': typeof AuthVerifyEmailRoute
   '/invite/$token': typeof InviteTokenRoute
   '/_site/': typeof SiteIndexRoute
+  '/_workspace/leads_/$leadId': typeof WorkspaceLeadsLeadIdRoute
   '/lovable/email/transactional/preview': typeof LovableEmailTransactionalPreviewRoute
 }
 export interface FileRouteTypes {
@@ -323,6 +332,7 @@ export interface FileRouteTypes {
     | '/auth/signup'
     | '/auth/verify-email'
     | '/invite/$token'
+    | '/leads/$leadId'
     | '/lovable/email/transactional/preview'
   fileRoutesByTo: FileRoutesByTo
   to:
@@ -354,6 +364,7 @@ export interface FileRouteTypes {
     | '/auth/signup'
     | '/auth/verify-email'
     | '/invite/$token'
+    | '/leads/$leadId'
     | '/lovable/email/transactional/preview'
   id:
     | '__root__'
@@ -387,6 +398,7 @@ export interface FileRouteTypes {
     | '/auth/verify-email'
     | '/invite/$token'
     | '/_site/'
+    | '/_workspace/leads_/$leadId'
     | '/lovable/email/transactional/preview'
   fileRoutesById: FileRoutesById
 }
@@ -612,6 +624,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof InviteTokenRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/_workspace/leads_/$leadId': {
+      id: '/_workspace/leads_/$leadId'
+      path: '/leads/$leadId'
+      fullPath: '/leads/$leadId'
+      preLoaderRoute: typeof WorkspaceLeadsLeadIdRouteImport
+      parentRoute: typeof WorkspaceRoute
+    }
     '/lovable/email/transactional/preview': {
       id: '/lovable/email/transactional/preview'
       path: '/lovable/email/transactional/preview'
@@ -657,6 +676,7 @@ interface WorkspaceRouteChildren {
   WorkspaceSettingsRoute: typeof WorkspaceSettingsRoute
   WorkspaceTasksRoute: typeof WorkspaceTasksRoute
   WorkspaceTeamRoute: typeof WorkspaceTeamRoute
+  WorkspaceLeadsLeadIdRoute: typeof WorkspaceLeadsLeadIdRoute
 }
 
 const WorkspaceRouteChildren: WorkspaceRouteChildren = {
@@ -670,6 +690,7 @@ const WorkspaceRouteChildren: WorkspaceRouteChildren = {
   WorkspaceSettingsRoute: WorkspaceSettingsRoute,
   WorkspaceTasksRoute: WorkspaceTasksRoute,
   WorkspaceTeamRoute: WorkspaceTeamRoute,
+  WorkspaceLeadsLeadIdRoute: WorkspaceLeadsLeadIdRoute,
 }
 
 const WorkspaceRouteWithChildren = WorkspaceRoute._addFileChildren(
