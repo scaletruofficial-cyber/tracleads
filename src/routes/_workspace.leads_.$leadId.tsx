@@ -102,7 +102,7 @@ function LeadDetailPage() {
         backTo="/leads"
         backLabel="Back to leads"
         status={<StatusIndicator tone={LEAD_STATUS_INFO[lead.status].tone} label={LEAD_STATUS_INFO[lead.status].label} />}
-        description={lead.company_name ?? undefined}
+        {...(lead.company_name ? { description: lead.company_name } : {})}
         actions={
           editable && !editing ? (
             <Button variant="secondary" onClick={() => setEditing(true)}>
