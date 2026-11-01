@@ -17,3 +17,5 @@
 > one table does not re-trigger the other table's policies — that recursion makes
 > every read of those tables fail.
 <!-- LOVABLE:END -->
+
+- Lead writes go only through SECURITY DEFINER RPCs (create_lead, update_lead, assign_lead, add_lead_follow_up) called from `src/lib/leads.functions.ts`; tables have SELECT-only RLS. Why: permission and own-or-assigned rules live in one place in the database.
