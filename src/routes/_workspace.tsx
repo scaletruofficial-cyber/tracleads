@@ -8,8 +8,11 @@ import { Sheet, SheetContent, SheetTitle } from "@/components/ui/sheet";
 import { navigation } from "@/config/navigation";
 import { WorkspaceProvider, useWorkspace } from "@/contexts/workspace";
 import { cn } from "@/lib/utils";
-import { supabase } from "@/integrations/supabase/client";
-import { getPendingInvite } from "@/lib/team";
+import { useAuth } from "@/contexts/auth";
+import { hasTokens } from "@/lib/api";
+import { planLabel } from "@/lib/workspace-display";
+import { api, errorMessage } from "@/lib/api";
+import { toast } from "sonner";
 
 /**
  * Business workspace shell: persistent sidebar + header + content.
@@ -17,29 +20,9 @@ import { getPendingInvite } from "@/lib/team";
  */
 export const Route = createFileRoute("/_workspace")({
   ssr: false,
-  beforeLoad: async () => {
-    const { data, error } = await supabase.auth.getUser();
-    if (error || !data.user) {
+  beforeLoad: () => {
+    if (!hasTokens()) {
       throw redirect({ to: "/auth/login", search: { reason: "expired" } });
-    }
-
-    const pendingInvite = getPendingInvite();
-    if (pendingInvite) {
-      throw redirect({ to: "/invite/$token", params: { token: pendingInvite } });
-    }
-
-    const { data: workspaces } = await supabase.from("workspaces").select("id").limit(1);
-    if (!workspaces?.length) {
-      const { data: memberships } = await supabase
-        .from("workspace_members")
-        .select("id")
-        .eq("user_id", data.user.id)
-        .eq("status", "inactive")
-        .limit(1);
-      if (memberships?.length) {
-        throw redirect({ to: "/no-access" });
-      }
-      throw redirect({ to: "/auth/create-workspace" });
     }
   },
   component: WorkspaceLayout,
@@ -80,8 +63,9 @@ function WorkspaceLayout() {
         <div className="flex min-w-0 flex-1 flex-col">
           <AppHeader title={title} onOpenNav={() => setMobileNavOpen(true)} />
           <WorkspaceErrorBanner />
+          <AccountBanners />
           <main className="flex-1">
-            <Outlet />
+            <SuspendedGate />
           </main>
         </div>
       </div>
@@ -114,5 +98,62 @@ function WorkspaceErrorBanner() {
         Dismiss
       </Button>
     </div>
+  );
+}
+
+function SuspendedGate() {
+  const { suspended, signOut } = useAuth();
+  if (!suspended) return <Outlet />;
+  return (
+    <div className="mx-auto max-w-md p-8 text-center">
+      <h1 className="text-section-title text-foreground">This workspace is suspended</h1>
+      <p className="mt-2 text-body text-muted-foreground">
+        Access to this workspace has been paused. Contact your workspace owner or Tracleads support.
+      </p>
+      <Button className="mt-6" variant="secondary" onClick={() => void signOut().then(() => (window.location.href = "/auth/login"))}>
+        Sign out
+      </Button>
+    </div>
+  );
+}
+
+/** Trial countdown, read-only upgrade notice and unverified-email reminder. */
+function AccountBanners() {
+  const { workspace, user, readOnly } = useWorkspace();
+  const [sending, setSending] = useState(false);
+
+  async function resend() {
+    setSending(true);
+    try {
+      await api("/auth/resend-verification", { method: "POST" });
+      toast.success("Verification email sent. Check your inbox.");
+    } catch (e) {
+      toast.error(errorMessage(e));
+    } finally {
+      setSending(false);
+    }
+  }
+
+  return (
+    <>
+      {readOnly ? (
+        <div role="alert" className="flex flex-wrap items-center gap-3 border-b border-warning/30 bg-warning-soft px-4 py-2.5 text-sm text-foreground lg:px-6">
+          <span className="flex-1">Your trial or subscription has ended. You can still view everything, but changes are paused until you upgrade.</span>
+          <Button size="sm" asChild><a href="/pricing">Upgrade</a></Button>
+        </div>
+      ) : workspace.subscriptionStatus === "trialing" && workspace.trialEndsAt ? (
+        <div className="border-b border-border bg-primary-soft px-4 py-2 text-sm text-primary-deep lg:px-6">
+          {planLabel({ plan: "business", trialEndsAt: workspace.trialEndsAt })}
+        </div>
+      ) : null}
+      {!user.emailVerified ? (
+        <div className="flex flex-wrap items-center gap-3 border-b border-border bg-card px-4 py-2 text-sm text-foreground lg:px-6">
+          <span className="flex-1">Please verify your email address ({user.email}).</span>
+          <Button size="sm" variant="secondary" disabled={sending} onClick={() => void resend()}>
+            {sending ? "Sending…" : "Resend email"}
+          </Button>
+        </div>
+      ) : null}
+    </>
   );
 }
