@@ -1,7 +1,6 @@
 import { Link } from "@tanstack/react-router";
 import { PanelLeftClose, PanelLeftOpen } from "lucide-react";
 
-import { WorkspaceSwitcher } from "@/components/layout/workspace-switcher";
 import { Button } from "@/components/ui/button";
 import { navigation } from "@/config/navigation";
 import { useWorkspace } from "@/contexts/workspace";
@@ -21,8 +20,8 @@ export function AppSidebar({
   onNavigate,
   showCollapseToggle = true,
 }: AppSidebarProps) {
-  const { user, can, permissionsLoading } = useWorkspace();
-  // UX only: the database still enforces every permission.
+  const { user, workspace, can, permissionsLoading } = useWorkspace();
+  // UX only: the API still enforces every permission.
   const groups = navigation
     .map((group) => ({ ...group, items: group.items.filter((item) => permissionsLoading || can(item.permission)) }))
     .filter((group) => group.items.length > 0);
@@ -63,7 +62,12 @@ export function AppSidebar({
       </div>
 
       <div className={cn("px-3 py-3", collapsed && "px-2")}>
-        <WorkspaceSwitcher collapsed={collapsed} />
+        {!collapsed ? (
+          <div className="rounded-lg border border-sidebar-border px-3 py-2">
+            <p className="truncate text-label text-foreground">{workspace.name}</p>
+            <p className="truncate text-xs text-muted-foreground">{user.role}</p>
+          </div>
+        ) : null}
       </div>
 
       <nav className={cn("flex-1 overflow-y-auto px-3 pb-3", collapsed && "px-2")}>
