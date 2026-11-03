@@ -5,7 +5,7 @@ import { z } from "zod";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import { supabase } from "@/integrations/supabase/client";
+import { api } from "@/lib/api";
 
 export const Route = createFileRoute("/auth/reset-password")({
   head: () => ({
@@ -43,15 +43,13 @@ function ResetPasswordPage() {
     setError("");
     setMessage("");
     setLoading(true);
-    const { error: resetError } = await supabase.auth.resetPasswordForEmail(result.data, {
-      redirectTo: `${window.location.origin}/reset-password`,
-    });
-    setLoading(false);
-    if (resetError) {
-      setError("We couldn't send a reset link. Please try again.");
-      return;
+    try {
+      await api("/auth/forgot-password", { method: "POST", body: { email: result.data }, auth: false });
+    } catch {
+      /* Always show the same message so we never reveal which emails exist. */
     }
-    setMessage("If an account exists for that email, a reset link is on its way.");
+    setLoading(false);
+    setMessage("If that email exists, we sent a link.");
   }
 
   return (

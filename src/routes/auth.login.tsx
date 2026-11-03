@@ -7,8 +7,8 @@ import { Checkbox } from "@/components/ui/checkbox";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { useAuth } from "@/contexts/auth";
-import { supabase } from "@/integrations/supabase/client";
-import { lovable } from "@/integrations/lovable";
+import { api, ApiError } from "@/lib/api";
+import type { AuthSession } from "@/contexts/auth";
 
 const loginSchema = z.object({
   email: z.string().trim().email("Enter a valid work email."),
@@ -32,7 +32,7 @@ export const Route = createFileRoute("/auth/login")({
 
 function LoginPage() {
   const navigate = useNavigate();
-  const { user, loading: authLoading } = useAuth();
+  const { user, loading: authLoading, signIn } = useAuth();
   const { reason } = Route.useSearch();
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
@@ -55,30 +55,20 @@ function LoginPage() {
 
     setError("");
     setLoading(true);
-    const { error: signInError } = await supabase.auth.signInWithPassword(result.data);
-    setLoading(false);
-    if (signInError) {
-      setError(signInError.message.toLowerCase().includes("email not confirmed")
-        ? "Please confirm your email before signing in."
-        : "We couldn't sign you in. Check your email and password.");
-      return;
-    }
-    await navigate({ to: "/dashboard", replace: true });
-  }
-
-  async function handleGoogleSignIn() {
-    setError("");
-    setLoading(true);
-    const result = await lovable.auth.signInWithOAuth("google", {
-      redirect_uri: window.location.origin,
-    });
-    setLoading(false);
-    if (result.error) {
-      setError("We couldn't start Google sign-in. Please try again.");
-      return;
-    }
-    if (!result.redirected) {
+    try {
+      const session = await api<AuthSession>("/auth/login", { method: "POST", body: result.data, auth: false });
+      signIn(session);
       await navigate({ to: "/dashboard", replace: true });
+    } catch (e) {
+      setError(
+        e instanceof ApiError && e.status === 401
+          ? "We couldn't sign you in. Check your email and password."
+          : e instanceof ApiError
+            ? e.message
+            : "Something went wrong. Please try again.",
+      );
+    } finally {
+      setLoading(false);
     }
   }
 
@@ -96,8 +86,9 @@ function LoginPage() {
       ) : null}
       {error ? <p className="mt-5 text-sm text-destructive" role="alert">{error}</p> : null}
 
-      <Button type="button" variant="secondary" className="mt-8 w-full" onClick={() => void handleGoogleSignIn()} disabled={loading}>
-        Continue with Google
+      {/* TODO: Google sign-in — the Tracleads API has no Google endpoint yet. */}
+      <Button type="button" variant="secondary" className="mt-8 w-full" disabled title="Coming soon">
+        Continue with Google · coming soon
       </Button>
       <div className="my-5 flex items-center gap-3 text-xs text-muted-foreground">
         <span className="h-px flex-1 bg-border" />

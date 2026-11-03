@@ -1,94 +1,67 @@
 import { Link, createFileRoute, useNavigate } from "@tanstack/react-router";
-import { useEffect, useState } from "react";
+import { useState } from "react";
+import { toast } from "sonner";
 import { z } from "zod";
 
+import { TokenPageShell, tokenHead } from "@/components/app/token-page";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import { supabase } from "@/integrations/supabase/client";
-
-const passwordSchema = z.object({
-  password: z.string().min(8, "Use at least 8 characters.").max(72, "Keep your password under 72 characters."),
-  confirmation: z.string(),
-}).refine((values) => values.password === values.confirmation, {
-  path: ["confirmation"],
-  message: "Passwords do not match.",
-});
+import { api, errorMessage, fieldErrors } from "@/lib/api";
 
 export const Route = createFileRoute("/reset-password")({
-  head: () => ({
-    meta: [
-      { title: "Choose a new password — Tracleads" },
-      { name: "description", content: "Choose a new password for your Tracleads account." },
-      { property: "og:title", content: "Choose a new password — Tracleads" },
-      { property: "og:description", content: "Choose a new password for your Tracleads account." },
-      { property: "og:type", content: "website" },
-      { name: "twitter:card", content: "summary_large_image" },
-    ],
-  }),
-  component: RecoveryPasswordPage,
+  validateSearch: z.object({ token: z.string().optional().catch(undefined) }),
+  head: () => tokenHead("Choose a new password", "Set a new password for your Tracleads account."),
+  component: ResetPasswordPage,
 });
 
-function RecoveryPasswordPage() {
+function ResetPasswordPage() {
+  const { token } = Route.useSearch();
   const navigate = useNavigate();
-  const [isRecovery, setIsRecovery] = useState(false);
   const [password, setPassword] = useState("");
-  const [confirmation, setConfirmation] = useState("");
+  const [confirm, setConfirm] = useState("");
   const [error, setError] = useState("");
-  const [message, setMessage] = useState("");
   const [loading, setLoading] = useState(false);
 
-  useEffect(() => {
-    setIsRecovery(new URLSearchParams(window.location.hash.slice(1)).get("type") === "recovery");
-    const { data: { subscription } } = supabase.auth.onAuthStateChange((event) => {
-      if (event === "PASSWORD_RECOVERY") setIsRecovery(true);
-    });
-    return () => subscription.unsubscribe();
-  }, []);
+  if (!token) {
+    return (
+      <TokenPageShell title="This link isn't valid" description="Request a new password reset link.">
+        <Button asChild className="w-full"><Link to="/auth/reset-password">Request a new link</Link></Button>
+      </TokenPageShell>
+    );
+  }
 
-  async function handleSubmit(event: React.FormEvent<HTMLFormElement>) {
-    event.preventDefault();
-    const result = passwordSchema.safeParse({ password, confirmation });
-    if (!result.success) {
-      setError(result.error.issues[0]?.message ?? "Check your password and try again.");
-      return;
-    }
+  async function submit(e: React.FormEvent) {
+    e.preventDefault();
+    if (password.length < 10 || password.length > 72) return setError("Use 10 to 72 characters.");
+    if (password !== confirm) return setError("The passwords don't match.");
     setError("");
     setLoading(true);
-    const { error: updateError } = await supabase.auth.updateUser({ password: result.data.password });
-    setLoading(false);
-    if (updateError) {
-      setError("That reset link is no longer valid. Request a new one and try again.");
-      return;
+    try {
+      await api("/auth/reset-password", { method: "POST", body: { token, password }, auth: false });
+      toast.success("Password updated. Sign in with your new password.");
+      await navigate({ to: "/auth/login", replace: true });
+    } catch (err) {
+      setError(Object.values(fieldErrors(err))[0] ?? errorMessage(err));
+    } finally {
+      setLoading(false);
     }
-    await supabase.auth.signOut();
-    setMessage("Your password has been updated. You can sign in now.");
-    await navigate({ to: "/auth/login", replace: true });
   }
 
   return (
-    <div className="mx-auto max-w-sm px-6 py-16">
-      <h1 className="text-page-title text-foreground">Choose a new password</h1>
-      <p className="mt-2 text-body text-muted-foreground">
-        {isRecovery ? "Create a new password to secure your account." : "Open the reset link from your email to continue."}
-      </p>
-      {error ? <p className="mt-5 text-sm text-destructive" role="alert">{error}</p> : null}
-      {message ? <p className="mt-5 text-sm text-success" role="status">{message}</p> : null}
-      {isRecovery ? (
-        <form className="mt-8 space-y-4" onSubmit={handleSubmit}>
-          <div className="space-y-2">
-            <Label htmlFor="new-password">New password</Label>
-            <Input id="new-password" type="password" autoComplete="new-password" value={password} onChange={(event) => setPassword(event.target.value)} />
-          </div>
-          <div className="space-y-2">
-            <Label htmlFor="confirm-password">Confirm new password</Label>
-            <Input id="confirm-password" type="password" autoComplete="new-password" value={confirmation} onChange={(event) => setConfirmation(event.target.value)} />
-          </div>
-          <Button type="submit" className="w-full" disabled={loading}>{loading ? "Updating…" : "Update password"}</Button>
-        </form>
-      ) : (
-        <Button asChild className="mt-8 w-full"><Link to="/auth/reset-password">Request a new link</Link></Button>
-      )}
-    </div>
+    <TokenPageShell title="Choose a new password" description="Use 10 to 72 characters.">
+      {error ? <p className="mb-4 text-sm text-destructive" role="alert">{error}</p> : null}
+      <form className="space-y-4" onSubmit={submit}>
+        <div className="space-y-2">
+          <Label htmlFor="new-password">New password</Label>
+          <Input id="new-password" type="password" autoComplete="new-password" value={password} onChange={(e) => setPassword(e.target.value)} />
+        </div>
+        <div className="space-y-2">
+          <Label htmlFor="confirm-password">Confirm password</Label>
+          <Input id="confirm-password" type="password" autoComplete="new-password" value={confirm} onChange={(e) => setConfirm(e.target.value)} />
+        </div>
+        <Button type="submit" className="w-full" disabled={loading}>{loading ? "Saving…" : "Save password"}</Button>
+      </form>
+    </TokenPageShell>
   );
 }
