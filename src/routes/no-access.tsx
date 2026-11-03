@@ -3,7 +3,7 @@ import { ShieldOff } from "lucide-react";
 
 import { EmptyState } from "@/components/app/empty-state";
 import { Button } from "@/components/ui/button";
-import { supabase } from "@/integrations/supabase/client";
+import { useAuth } from "@/contexts/auth";
 
 export const Route = createFileRoute("/no-access")({
   ssr: false,
@@ -22,6 +22,7 @@ export const Route = createFileRoute("/no-access")({
 
 function NoAccessPage() {
   const navigate = useNavigate();
+  const { signOut } = useAuth();
   return (
     <main className="flex min-h-screen items-center justify-center bg-background px-4">
       <EmptyState
@@ -33,7 +34,7 @@ function NoAccessPage() {
           <Button
             variant="secondary"
             onClick={async () => {
-              await supabase.auth.signOut();
+              await signOut();
               await navigate({ to: "/auth/login" });
             }}
           >
