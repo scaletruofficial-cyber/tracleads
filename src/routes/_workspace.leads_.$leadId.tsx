@@ -201,7 +201,7 @@ function LeadDetailPage() {
         title="Delete this lead?"
         description="This permanently removes the lead for everyone in your workspace."
         confirmLabel="Delete lead"
-        destructive
+        tone="destructive"
         onConfirm={() => remove.mutate()}
       />
     </div>
