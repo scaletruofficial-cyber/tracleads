@@ -18,4 +18,4 @@
 > every read of those tables fail.
 <!-- LOVABLE:END -->
 
-- Lead writes go only through SECURITY DEFINER RPCs (create_lead, update_lead, assign_lead, add_lead_follow_up) called from `src/lib/leads.functions.ts`; tables have SELECT-only RLS. Why: permission and own-or-assigned rules live in one place in the database.
+- All auth and CRM data goes through the external Tracleads REST API via `src/lib/api.ts` (base `VITE_API_URL`); role checks in `src/lib/roles.ts` only hide controls. Why: the user's own backend is the source of truth and enforces permissions.
