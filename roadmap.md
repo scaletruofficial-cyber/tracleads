@@ -9,4 +9,8 @@
 - [x] Sprint 3: Roles, permissions & team — five business roles with database-enforced permissions, team page with invite flow (7-day links, resend/cancel), member details panel with role change and deactivation, role-aware sidebar and access-denied screen, invite-aware signup
 - [x] Remix setup: cleared copied migrations into a fresh empty set, reconnected the backend, restored the permission catalogue data, verified the full signup → workspace → invite → accept flow end-to-end
 - [x] Sprint 4: Leads management — leads list (search, filters, sorting, 25-per-page), add-lead panel, lead detail with edit, status, assignment and follow-up notes; server-enforced permissions and workspace isolation
-- [ ] Invitation emails — waiting on a sender domain the user owns (copyable links work meanwhile)
+- [x] Invitation emails — now sent by the user's own backend
+- [x] Switch to the user's REST API (core): sign-in, sign-up, password reset, email verification, accept invite, leads (incl. convert/delete), team, dashboard
+- [ ] Point the app at the live API address — waiting on the user's hosted API URL
+- [ ] API phase 2: contacts, companies, deals, tasks, calendar, reports page/export, settings, integrations, audit log, live updates, platform admin
+- [ ] Google sign-in — not in the API guide yet (button shows "coming soon")
