@@ -38,6 +38,8 @@ import { Route as AuthLoginRouteImport } from './routes/auth.login'
 import { Route as AuthOnboardingRouteImport } from './routes/auth.onboarding'
 import { Route as AuthResetPasswordRouteImport } from './routes/auth.reset-password'
 import { Route as AuthSignupRouteImport } from './routes/auth.signup'
+import { Route as WorkspaceCompaniesCompanyIdRouteImport } from './routes/_workspace.companies_.$companyId'
+import { Route as WorkspaceContactsContactIdRouteImport } from './routes/_workspace.contacts_.$contactId'
 import { Route as WorkspaceLeadsLeadIdRouteImport } from './routes/_workspace.leads_.$leadId'
 
 const SiteRoute = SiteRouteImport.update({
@@ -183,6 +185,18 @@ const AuthSignupRoute = AuthSignupRouteImport.update({
   path: '/signup',
   getParentRoute: () => AuthRoute,
 } as any)
+const WorkspaceCompaniesCompanyIdRoute =
+  WorkspaceCompaniesCompanyIdRouteImport.update({
+    id: '/companies_/$companyId',
+    path: '/companies/$companyId',
+    getParentRoute: () => WorkspaceRoute,
+  } as any)
+const WorkspaceContactsContactIdRoute =
+  WorkspaceContactsContactIdRouteImport.update({
+    id: '/contacts_/$contactId',
+    path: '/contacts/$contactId',
+    getParentRoute: () => WorkspaceRoute,
+  } as any)
 const WorkspaceLeadsLeadIdRoute = WorkspaceLeadsLeadIdRouteImport.update({
   id: '/leads_/$leadId',
   path: '/leads/$leadId',
@@ -217,6 +231,8 @@ export interface FileRoutesByFullPath {
   '/auth/onboarding': typeof AuthOnboardingRoute
   '/auth/reset-password': typeof AuthResetPasswordRoute
   '/auth/signup': typeof AuthSignupRoute
+  '/companies/$companyId': typeof WorkspaceCompaniesCompanyIdRoute
+  '/contacts/$contactId': typeof WorkspaceContactsContactIdRoute
   '/leads/$leadId': typeof WorkspaceLeadsLeadIdRoute
 }
 export interface FileRoutesByTo {
@@ -247,6 +263,8 @@ export interface FileRoutesByTo {
   '/auth/onboarding': typeof AuthOnboardingRoute
   '/auth/reset-password': typeof AuthResetPasswordRoute
   '/auth/signup': typeof AuthSignupRoute
+  '/companies/$companyId': typeof WorkspaceCompaniesCompanyIdRoute
+  '/contacts/$contactId': typeof WorkspaceContactsContactIdRoute
   '/leads/$leadId': typeof WorkspaceLeadsLeadIdRoute
 }
 export interface FileRoutesById {
@@ -280,6 +298,8 @@ export interface FileRoutesById {
   '/auth/reset-password': typeof AuthResetPasswordRoute
   '/auth/signup': typeof AuthSignupRoute
   '/_site/': typeof SiteIndexRoute
+  '/_workspace/companies_/$companyId': typeof WorkspaceCompaniesCompanyIdRoute
+  '/_workspace/contacts_/$contactId': typeof WorkspaceContactsContactIdRoute
   '/_workspace/leads_/$leadId': typeof WorkspaceLeadsLeadIdRoute
 }
 export interface FileRouteTypes {
@@ -312,6 +332,8 @@ export interface FileRouteTypes {
     | '/auth/onboarding'
     | '/auth/reset-password'
     | '/auth/signup'
+    | '/companies/$companyId'
+    | '/contacts/$contactId'
     | '/leads/$leadId'
   fileRoutesByTo: FileRoutesByTo
   to:
@@ -342,6 +364,8 @@ export interface FileRouteTypes {
     | '/auth/onboarding'
     | '/auth/reset-password'
     | '/auth/signup'
+    | '/companies/$companyId'
+    | '/contacts/$contactId'
     | '/leads/$leadId'
   id:
     | '__root__'
@@ -374,6 +398,8 @@ export interface FileRouteTypes {
     | '/auth/reset-password'
     | '/auth/signup'
     | '/_site/'
+    | '/_workspace/companies_/$companyId'
+    | '/_workspace/contacts_/$contactId'
     | '/_workspace/leads_/$leadId'
   fileRoutesById: FileRoutesById
 }
@@ -592,6 +618,20 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthSignupRouteImport
       parentRoute: typeof AuthRoute
     }
+    '/_workspace/companies_/$companyId': {
+      id: '/_workspace/companies_/$companyId'
+      path: '/companies/$companyId'
+      fullPath: '/companies/$companyId'
+      preLoaderRoute: typeof WorkspaceCompaniesCompanyIdRouteImport
+      parentRoute: typeof WorkspaceRoute
+    }
+    '/_workspace/contacts_/$contactId': {
+      id: '/_workspace/contacts_/$contactId'
+      path: '/contacts/$contactId'
+      fullPath: '/contacts/$contactId'
+      preLoaderRoute: typeof WorkspaceContactsContactIdRouteImport
+      parentRoute: typeof WorkspaceRoute
+    }
     '/_workspace/leads_/$leadId': {
       id: '/_workspace/leads_/$leadId'
       path: '/leads/$leadId'
@@ -637,6 +677,8 @@ interface WorkspaceRouteChildren {
   WorkspaceSettingsRoute: typeof WorkspaceSettingsRoute
   WorkspaceTasksRoute: typeof WorkspaceTasksRoute
   WorkspaceTeamRoute: typeof WorkspaceTeamRoute
+  WorkspaceCompaniesCompanyIdRoute: typeof WorkspaceCompaniesCompanyIdRoute
+  WorkspaceContactsContactIdRoute: typeof WorkspaceContactsContactIdRoute
   WorkspaceLeadsLeadIdRoute: typeof WorkspaceLeadsLeadIdRoute
 }
 
@@ -651,6 +693,8 @@ const WorkspaceRouteChildren: WorkspaceRouteChildren = {
   WorkspaceSettingsRoute: WorkspaceSettingsRoute,
   WorkspaceTasksRoute: WorkspaceTasksRoute,
   WorkspaceTeamRoute: WorkspaceTeamRoute,
+  WorkspaceCompaniesCompanyIdRoute: WorkspaceCompaniesCompanyIdRoute,
+  WorkspaceContactsContactIdRoute: WorkspaceContactsContactIdRoute,
   WorkspaceLeadsLeadIdRoute: WorkspaceLeadsLeadIdRoute,
 }
 
