@@ -1,8 +1,8 @@
 import { Link, createFileRoute, useNavigate } from "@tanstack/react-router";
-import { keepPreviousData, useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { keepPreviousData, useQuery } from "@tanstack/react-query";
 import { Contact as ContactIcon, Plus, SearchX } from "lucide-react";
 import { useCallback, useState } from "react";
-import { toast } from "sonner";
+
 
 import { EmptyState } from "@/components/app/empty-state";
 import { ErrorState } from "@/components/app/error-state";
@@ -10,22 +10,23 @@ import { PageHeader } from "@/components/app/page-header";
 import { PermissionDenied } from "@/components/app/permission-denied";
 import { SearchInput } from "@/components/app/search-input";
 import { TableSkeleton } from "@/components/app/skeletons";
-import { ContactForm, EMPTY_CONTACT, useCompanyOptions } from "@/components/crm/crm-forms";
+import { AddContactSheet } from "@/components/crm/add-contact-sheet";
+import { useCompanyOptions } from "@/components/crm/crm-forms";
 import { ActiveFilters, FilterSelect, Pager, SortTh, useDebouncedQ } from "@/components/crm/list-kit";
 import { Button } from "@/components/ui/button";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
-import { Sheet, SheetContent, SheetDescription, SheetHeader, SheetTitle } from "@/components/ui/sheet";
+
 import { useWorkspace } from "@/contexts/workspace";
-import { api, apiList, errorMessage, fieldErrors } from "@/lib/api";
+import { apiList, errorMessage } from "@/lib/api";
 import {
   CRM_PAGE_SIZE,
   CRM_SORT_LABEL,
   CRM_SORTS,
   contactsSearchSchema,
   crmApiSort,
-  toContactBody,
+
   type Contact,
-  type ContactFields,
+
   type CrmSort,
 } from "@/lib/crm";
 import { formatDate } from "@/lib/leads";
@@ -188,48 +189,5 @@ function ContactsPage() {
 
       {canCreate ? <AddContactSheet open={addOpen} onOpenChange={setAddOpen} /> : null}
     </div>
-  );
-}
-
-export function AddContactSheet({ open, onOpenChange, companyId }: { open: boolean; onOpenChange: (o: boolean) => void; companyId?: string }) {
-  const queryClient = useQueryClient();
-  const navigate = useNavigate();
-  const [serverErrors, setServerErrors] = useState<Record<string, string>>({});
-  const mutation = useMutation({
-    mutationFn: (v: ContactFields) => api<Contact>("/contacts", { method: "POST", body: toContactBody(v) }),
-    onSuccess: async (contact) => {
-      await Promise.all([
-        queryClient.invalidateQueries({ queryKey: ["contacts"] }),
-        queryClient.invalidateQueries({ queryKey: ["companies"] }),
-        queryClient.invalidateQueries({ queryKey: ["company-contacts"] }),
-      ]);
-      toast.success("Contact added");
-      onOpenChange(false);
-      if (!companyId) void navigate({ to: "/contacts/$contactId", params: { contactId: contact.id } });
-    },
-    onError: (err) => {
-      setServerErrors(fieldErrors(err));
-      toast.error(errorMessage(err));
-    },
-  });
-  return (
-    <Sheet open={open} onOpenChange={(o) => !mutation.isPending && onOpenChange(o)}>
-      <SheetContent className="w-full overflow-y-auto sm:max-w-lg">
-        <SheetHeader className="mb-6">
-          <SheetTitle>Add contact</SheetTitle>
-          <SheetDescription>Only the name is required. Add an email or phone so your team can reach them.</SheetDescription>
-        </SheetHeader>
-        {open ? (
-          <ContactForm
-            initial={{ ...EMPTY_CONTACT, companyId: companyId ?? "" }}
-            submitting={mutation.isPending}
-            submitLabel="Add contact"
-            serverErrors={serverErrors}
-            onSubmit={(v) => mutation.mutate(v)}
-            onCancel={() => onOpenChange(false)}
-          />
-        ) : null}
-      </SheetContent>
-    </Sheet>
   );
 }
