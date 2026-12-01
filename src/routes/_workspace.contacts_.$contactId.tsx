@@ -35,13 +35,14 @@ export const Route = createFileRoute("/_workspace/contacts_/$contactId")({
 });
 
 function toFields(c: Contact): ContactFields {
-  return { name: c.name, email: c.email ?? "", phone: c.phone ?? "", title: c.title ?? "", companyId: c.companyId ?? "", notes: c.notes ?? "" };
+  return { assignedTo: c.assignedTo ?? "", name: c.name, email: c.email ?? "", phone: c.phone ?? "", title: c.title ?? "", companyId: c.companyId ?? "", notes: c.notes ?? "" };
 }
 
 function ContactDetailPage() {
   const { contactId } = Route.useParams();
   const { user, can, loading } = useWorkspace();
   const [editing, setEditing] = useState(false);
+  const [editBaseline, setEditBaseline] = useState<ContactFields | null>(null);
   const [deleting, setDeleting] = useState(false);
   const [serverErrors, setServerErrors] = useState<Record<string, string>>({});
   const queryClient = useQueryClient();
@@ -90,6 +91,7 @@ function ContactDetailPage() {
   if (loading) return <div className="p-6"><DetailSkeleton /></div>;
   if (!can("contacts.view")) return <PermissionDenied />;
   if (query.isError) {
+    if (query.error instanceof ApiError && query.error.status === 403) return <PermissionDenied />;
     const notFound = query.error instanceof ApiError && query.error.status === 404;
     return (
       <div className="p-6">
@@ -104,7 +106,7 @@ function ContactDetailPage() {
   if (!contact) return <div className="p-6"><DetailSkeleton /></div>;
 
   const editable = can("contacts.edit");
-  const initial = toFields(contact);
+  const initial = editBaseline ?? toFields(contact);
 
   return (
     <div className="space-y-6 p-4 sm:p-6 lg:p-8">
@@ -116,7 +118,7 @@ function ContactDetailPage() {
         actions={
           <>
             {editable && !editing ? (
-              <Button variant="secondary" onClick={() => setEditing(true)}>
+              <Button variant="secondary" onClick={() => { setEditBaseline(toFields(contact)); setServerErrors({}); setEditing(true); }}>
                 <Pencil />
                 Edit contact
               </Button>
@@ -131,11 +133,12 @@ function ContactDetailPage() {
       />
 
       <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_340px]">
-        <section className="rounded-xl border border-border bg-card p-5 shadow-soft">
+        <section className="min-w-0 p-1">
           {editing ? (
             <>
               <h2 className="mb-4 text-section-title text-foreground">Edit contact</h2>
               <ContactForm
+                key={contact.id}
                 initial={initial}
                 selfId={contact.id}
                 submitting={save.isPending}
@@ -166,7 +169,7 @@ function ContactDetailPage() {
         </section>
 
         <aside>
-          <section className="space-y-3 rounded-xl border border-border bg-card p-5 shadow-soft">
+          <section className="space-y-3 border-t border-border pt-5 lg:border-l lg:border-t-0 lg:pl-5 lg:pt-0">
             <h2 className="text-section-title text-foreground">Company</h2>
             {!contact.companyId ? (
               <p className="text-sm text-muted-foreground">Not linked to a company.{editable ? " Edit the contact to link one." : ""}</p>

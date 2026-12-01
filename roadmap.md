@@ -12,5 +12,8 @@
 - [x] Invitation emails — now sent by the user's own backend
 - [x] Switch to the user's REST API (core): sign-in, sign-up, password reset, email verification, accept invite, leads (incl. convert/delete), team, dashboard
 - [ ] Point the app at the live API address — waiting on the user's hosted API URL
-- [ ] API phase 2: contacts, companies, deals, tasks, calendar, reports page/export, settings, integrations, audit log, live updates, platform admin
+- [ ] API phase 2: deals, tasks, calendar, reports page/export, settings, integrations, audit log, live updates, platform admin
 - [ ] Google sign-in — not in the API guide yet (button shows "coming soon")
+
+- [ ] Sprint 5: Contacts & Companies — finish UI, API wiring and local tests
+- [ ] Sprint 5 live persistence, permissions, tenant isolation and atomic relationship-safe deletion — blocked on hosted API address and external backend access

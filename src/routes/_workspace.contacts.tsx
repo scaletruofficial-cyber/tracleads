@@ -17,7 +17,7 @@ import { Button } from "@/components/ui/button";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 
 import { useWorkspace } from "@/contexts/workspace";
-import { apiList, errorMessage } from "@/lib/api";
+import { apiList, ApiError, errorMessage } from "@/lib/api";
 import {
   CRM_PAGE_SIZE,
   CRM_SORT_LABEL,
@@ -126,7 +126,7 @@ function ContactsPage() {
       </div>
 
       {listQuery.isError ? (
-        <ErrorState title="We couldn't load your contacts" description={errorMessage(listQuery.error)} onRetry={() => void listQuery.refetch()} />
+        listQuery.error instanceof ApiError && listQuery.error.status === 403 ? <PermissionDenied /> : <ErrorState title="We couldn't load your contacts" description={errorMessage(listQuery.error)} onRetry={() => void listQuery.refetch()} />
       ) : !data ? (
         <TableSkeleton rows={6} columns={5} />
       ) : data.data.length === 0 && !filtered ? (

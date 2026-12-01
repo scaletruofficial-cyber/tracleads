@@ -17,6 +17,8 @@ export const Route = createFileRoute("/_workspace/tasks")({
         property: "og:description",
         content: "Follow-ups, reminders and to-dos for your sales and support team.",
       },
+      { property: "og:type", content: "website" },
+      { name: "twitter:card", content: "summary" },
     ],
   }),
   component: TasksPage,

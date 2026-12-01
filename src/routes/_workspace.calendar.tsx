@@ -17,6 +17,8 @@ export const Route = createFileRoute("/_workspace/calendar")({
         property: "og:description",
         content: "See meetings, follow-ups and scheduled work across your workspace.",
       },
+      { property: "og:type", content: "website" },
+      { name: "twitter:card", content: "summary" },
     ],
   }),
   component: CalendarPage,

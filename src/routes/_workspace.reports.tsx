@@ -17,6 +17,8 @@ export const Route = createFileRoute("/_workspace/reports")({
         property: "og:description",
         content: "Understand lead sources, pipeline health and team performance over time.",
       },
+      { property: "og:type", content: "website" },
+      { name: "twitter:card", content: "summary" },
     ],
   }),
   component: ReportsPage,

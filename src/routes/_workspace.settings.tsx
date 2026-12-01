@@ -19,6 +19,8 @@ export const Route = createFileRoute("/_workspace/settings")({
         property: "og:description",
         content: "Manage your workspace profile, preferences and integrations in Tracleads.",
       },
+      { property: "og:type", content: "website" },
+      { name: "twitter:card", content: "summary" },
     ],
   }),
   component: SettingsPage,

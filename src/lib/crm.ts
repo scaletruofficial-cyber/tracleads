@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { apiList, ApiError } from "@/lib/api";
 
 /** Contacts & companies: types and rules matching the Tracleads API (/contacts, /companies). */
 
@@ -46,6 +47,7 @@ export const contactFieldsSchema = z.object({
     .or(z.literal("")),
   title: text(120, "Job title must be 120 characters or fewer."),
   companyId: z.string().optional().or(z.literal("")),
+  assignedTo: z.string().optional(),
   notes: text(4000, "Notes must be 4000 characters or fewer."),
 });
 export type ContactFields = z.infer<typeof contactFieldsSchema>;
@@ -61,6 +63,7 @@ export const companyFieldsSchema = z.object({
   name: z.string().trim().min(1, "Enter the company name.").max(160, "Name must be 160 characters or fewer."),
   website: websiteSchema.optional().or(z.literal("")),
   industry: text(80, "Industry must be 80 characters or fewer."),
+  assignedTo: z.string().optional(),
   phone: contactFieldsSchema.shape.phone,
   notes: text(4000, "Notes must be 4000 characters or fewer."),
 });
@@ -71,12 +74,17 @@ const blank = (s: string | undefined) => (s && s.trim() ? s.trim() : null);
 export function normalizeWebsite(v: string | undefined): string | null {
   const s = blank(v);
   if (!s) return null;
-  return /^https?:\/\//i.test(s) ? s : `https://${s}`;
+  try {
+    const url = new URL(/^https?:\/\//i.test(s) ? s : `https://${s}`);
+    if (!["https:", "http:"].includes(url.protocol) || url.username || url.password || !url.hostname.includes(".")) return null;
+    return url.href;
+  } catch { return null; }
 }
 
 export function toContactBody(v: ContactFields) {
   return {
     name: v.name.trim(),
+    ...(v.assignedTo !== undefined ? { assignedTo: blank(v.assignedTo) } : {}),
     email: blank(v.email)?.toLowerCase() ?? null,
     phone: blank(v.phone),
     title: blank(v.title),
@@ -88,6 +96,7 @@ export function toContactBody(v: ContactFields) {
 export function toCompanyBody(v: CompanyFields) {
   return {
     name: v.name.trim(),
+    ...(v.assignedTo !== undefined ? { assignedTo: blank(v.assignedTo) } : {}),
     website: normalizeWebsite(v.website),
     industry: blank(v.industry),
     phone: blank(v.phone),
@@ -137,4 +146,23 @@ export type CompaniesSearch = z.infer<typeof companiesSearchSchema>;
 export function websiteHost(url: string | null): string {
   if (!url) return "—";
   return url.replace(/^https?:\/\//i, "").replace(/\/$/, "");
+}
+
+/** Retrieves every selector page; no records beyond page one are silently omitted. */
+export async function allCompanyOptions(): Promise<Company[]> {
+  const companies: Company[] = [];
+  let page = 1;
+  while (true) {
+    const result = await apiList<Company>("/companies", { page, limit: 100, sort: "name" });
+    companies.push(...result.data);
+    if (companies.length >= result.meta.total || !result.data.length) return companies;
+    page += 1;
+  }
+}
+
+/** UI preflight only: the external backend must enforce this atomically as well. */
+export function assertCompanyRemovable(contactCount: number | undefined): void {
+  if (contactCount === undefined || contactCount > 0) {
+    throw new ApiError(409, "COMPANY_HAS_CONTACTS", "Unlink or move this company's contacts before deleting it.");
+  }
 }

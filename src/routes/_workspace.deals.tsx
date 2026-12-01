@@ -17,6 +17,8 @@ export const Route = createFileRoute("/_workspace/deals")({
         property: "og:description",
         content: "Track every opportunity through your sales pipeline from new to won.",
       },
+      { property: "og:type", content: "website" },
+      { name: "twitter:card", content: "summary" },
     ],
   }),
   component: DealsPage,

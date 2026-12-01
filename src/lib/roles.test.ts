@@ -3,6 +3,27 @@ import { describe, expect, it } from "vitest";
 import { permissionsFor } from "./roles";
 
 describe("role permissions", () => {
+  for (const resource of ["contacts", "companies"]) {
+    it(`lets owners and managers manage ${resource}`, () => {
+      for (const role of ["admin", "manager"] as const) {
+        expect(permissionsFor(role).has(`${resource}.edit`)).toBe(true);
+        expect(permissionsFor(role).has(`${resource}.delete`)).toBe(true);
+      }
+    });
+    it(`lets sales agents edit but not delete ${resource}`, () => {
+      expect(permissionsFor("sales_agent").has(`${resource}.edit`)).toBe(true);
+      expect(permissionsFor("sales_agent").has(`${resource}.delete`)).toBe(false);
+    });
+    it(`keeps support and viewers read-only for ${resource}`, () => {
+      for (const role of ["support_staff", "viewer"] as const) {
+        expect(permissionsFor(role).has(`${resource}.view`)).toBe(true);
+        expect(permissionsFor(role).has(`${resource}.edit`)).toBe(false);
+      }
+    });
+    it(`does not bypass workspace permissions for super admins in ${resource}`, () => {
+      expect(permissionsFor("super_admin").has(`${resource}.view`)).toBe(false);
+    });
+  }
   it("shows Reports and Team to admin and manager only", () => {
     expect(permissionsFor("admin").has("reports.view")).toBe(true);
     expect(permissionsFor("manager").has("team.view")).toBe(true);

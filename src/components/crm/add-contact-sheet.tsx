@@ -18,6 +18,7 @@ export function AddContactSheet({ open, onOpenChange, companyId }: { open: boole
       await Promise.all([
         queryClient.invalidateQueries({ queryKey: ["contacts"] }),
         queryClient.invalidateQueries({ queryKey: ["companies"] }),
+        queryClient.invalidateQueries({ queryKey: ["company"] }),
         queryClient.invalidateQueries({ queryKey: ["company-contacts"] }),
       ]);
       toast.success("Contact added");

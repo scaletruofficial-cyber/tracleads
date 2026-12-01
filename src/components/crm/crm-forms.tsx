@@ -8,11 +8,14 @@ import { Label } from "@/components/ui/label";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Textarea } from "@/components/ui/textarea";
 import { api, apiList } from "@/lib/api";
+import { useWorkspace } from "@/contexts/workspace";
+import { useTeamMembers } from "@/lib/team-api";
 import {
   companyFieldsSchema,
   contactFieldsSchema,
   findDuplicates,
   toContactBody,
+  allCompanyOptions,
   type Company,
   type CompanyFields,
   type Contact,
@@ -37,7 +40,7 @@ function Field({ id, label, required, error, children }: { id: string; label: st
 function validate<T>(schema: { safeParse: (v: unknown) => { success: boolean; error?: { issues: { path: PropertyKey[]; message: string }[] } } }, values: T): Errors {
   const r = schema.safeParse(values);
   const next: Errors = {};
-  if (!r.success) for (const i of r.error!.issues) { const k = String(i.path[0]); if (!next[k]) next[k] = i.message; }
+  if (!r.success && r.error) for (const i of r.error.issues) { const k = String(i.path[0]); if (!next[k]) next[k] = i.message; }
   return next;
 }
 
@@ -51,7 +54,7 @@ function useFormState<T extends Record<string, string | undefined>>(initial: T) 
   return { values, errors, setErrors, set };
 }
 
-function Actions({ submitting, submitLabel, onCancel }: { submitting: boolean; submitLabel: string; onCancel?: () => void }) {
+function Actions({ submitting, submitLabel, onCancel }: { submitting: boolean; submitLabel: string; onCancel?: (() => void) | undefined }) {
   return (
     <div className="flex flex-col-reverse gap-2 pt-2 sm:flex-row sm:justify-end">
       {onCancel ? <Button type="button" variant="secondary" onClick={onCancel} disabled={submitting}>Cancel</Button> : null}
@@ -64,7 +67,7 @@ function Actions({ submitting, submitLabel, onCancel }: { submitting: boolean; s
 export function useCompanyOptions(enabled = true) {
   return useQuery({
     queryKey: ["companies", "options"],
-    queryFn: () => apiList<Company>("/companies", { limit: 100, sort: "name" }).then((r) => r.data),
+    queryFn: allCompanyOptions,
     enabled,
     staleTime: 30_000,
   });
@@ -79,7 +82,7 @@ type ContactFormProps = {
   submitLabel: string;
   serverErrors?: Record<string, string>;
   onSubmit: (values: ContactFields) => void;
-  onCancel?: () => void;
+  onCancel?: (() => void) | undefined;
 };
 
 export function ContactForm({ initial, selfId, submitting, submitLabel, serverErrors = {}, onSubmit, onCancel }: ContactFormProps) {
@@ -87,6 +90,9 @@ export function ContactForm({ initial, selfId, submitting, submitLabel, serverEr
   const [duplicates, setDuplicates] = useState<Contact[] | null>(null);
   const [checking, setChecking] = useState(false);
   const companies = useCompanyOptions();
+  const selectedCompany = useCompany(values.companyId);
+  const options = companies.data ?? [];
+  const knownOptions = selectedCompany.data && !options.some((c) => c.id === selectedCompany.data?.id) ? [...options, selectedCompany.data] : options;
   const shown = { ...serverErrors, ...errors } as Errors;
   const NONE = "none";
 
@@ -121,33 +127,33 @@ export function ContactForm({ initial, selfId, submitting, submitLabel, serverEr
 
   return (
     <form onSubmit={submit} noValidate className="space-y-5">
-      <Field id="contact-name" label="Full name" required error={shown.name}>
+      <Field id="contact-name" label="Full name" required error={shown["name"]}>
         <Input id="contact-name" value={values.name} onChange={(e) => change("name", e.target.value)} autoComplete="off" {...aria("name")} />
       </Field>
       <div className="grid gap-5 sm:grid-cols-2">
-        <Field id="contact-email" label="Email" error={shown.email}>
+        <Field id="contact-email" label="Email" error={shown["email"]}>
           <Input id="contact-email" type="email" value={values.email} onChange={(e) => change("email", e.target.value)} {...aria("email")} />
         </Field>
-        <Field id="contact-phone" label="Phone" error={shown.phone}>
+        <Field id="contact-phone" label="Phone" error={shown["phone"]}>
           <Input id="contact-phone" type="tel" value={values.phone} onChange={(e) => change("phone", e.target.value)} {...aria("phone")} />
         </Field>
       </div>
       <div className="grid gap-5 sm:grid-cols-2">
-        <Field id="contact-companyId" label="Company" error={shown.companyId}>
+        <Field id="contact-companyId" label="Company" error={shown["companyId"]}>
           <Select value={values.companyId || NONE} onValueChange={(v) => set("companyId", v === NONE ? "" : v)}>
             <SelectTrigger id="contact-companyId"><SelectValue placeholder={companies.isLoading ? "Loading…" : "No company"} /></SelectTrigger>
             <SelectContent>
               <SelectItem value={NONE}>No company</SelectItem>
-              {(companies.data ?? []).map((c) => <SelectItem key={c.id} value={c.id}>{c.name}</SelectItem>)}
+              {knownOptions.map((c) => <SelectItem key={c.id} value={c.id}>{c.name}</SelectItem>)}
             </SelectContent>
           </Select>
           {companies.isError ? <p className="text-sm text-muted-foreground">Companies couldn't load. You can link one later.</p> : null}
         </Field>
-        <Field id="contact-title" label="Job title" error={shown.title}>
+        <Field id="contact-title" label="Job title" error={shown["title"]}>
           <Input id="contact-title" value={values.title} onChange={(e) => set("title", e.target.value)} {...aria("title")} />
         </Field>
       </div>
-      <Field id="contact-notes" label="Notes" error={shown.notes}>
+      <Field id="contact-notes" label="Notes" error={shown["notes"]}>
         <Textarea id="contact-notes" rows={4} value={values.notes} onChange={(e) => set("notes", e.target.value)} {...aria("notes")} />
       </Field>
 
@@ -163,6 +169,7 @@ export function ContactForm({ initial, selfId, submitting, submitLabel, serverEr
         </div>
       ) : null}
 
+      <OwnerField value={values.assignedTo} onChange={(v) => set("assignedTo", v)} />
       <Actions submitting={submitting || checking} submitLabel={duplicates ? "Save anyway" : submitLabel} onCancel={onCancel} />
     </form>
   );
@@ -176,7 +183,7 @@ type CompanyFormProps = {
   submitLabel: string;
   serverErrors?: Record<string, string>;
   onSubmit: (values: CompanyFields) => void;
-  onCancel?: () => void;
+  onCancel?: (() => void) | undefined;
 };
 
 export function CompanyForm({ initial, submitting, submitLabel, serverErrors = {}, onSubmit, onCancel }: CompanyFormProps) {
@@ -193,23 +200,24 @@ export function CompanyForm({ initial, submitting, submitLabel, serverErrors = {
 
   return (
     <form onSubmit={submit} noValidate className="space-y-5">
-      <Field id="company-name" label="Company name" required error={shown.name}>
+      <Field id="company-name" label="Company name" required error={shown["name"]}>
         <Input id="company-name" value={values.name} onChange={(e) => set("name", e.target.value)} autoComplete="off" {...aria("name")} />
       </Field>
       <div className="grid gap-5 sm:grid-cols-2">
-        <Field id="company-website" label="Website" error={shown.website}>
+        <Field id="company-website" label="Website" error={shown["website"]}>
           <Input id="company-website" inputMode="url" placeholder="acme.com" value={values.website} onChange={(e) => set("website", e.target.value)} {...aria("website")} />
         </Field>
-        <Field id="company-phone" label="Business phone" error={shown.phone}>
+        <Field id="company-phone" label="Business phone" error={shown["phone"]}>
           <Input id="company-phone" type="tel" value={values.phone} onChange={(e) => set("phone", e.target.value)} {...aria("phone")} />
         </Field>
       </div>
-      <Field id="company-industry" label="Industry" error={shown.industry}>
+      <Field id="company-industry" label="Industry" error={shown["industry"]}>
         <Input id="company-industry" placeholder="e.g. Logistics" value={values.industry} onChange={(e) => set("industry", e.target.value)} {...aria("industry")} />
       </Field>
-      <Field id="company-notes" label="Notes" error={shown.notes}>
+      <Field id="company-notes" label="Notes" error={shown["notes"]}>
         <Textarea id="company-notes" rows={4} value={values.notes} onChange={(e) => set("notes", e.target.value)} {...aria("notes")} />
       </Field>
+      <OwnerField value={values.assignedTo} onChange={(v) => set("assignedTo", v)} />
       <Actions submitting={submitting} submitLabel={submitLabel} onCancel={onCancel} />
     </form>
   );
@@ -222,4 +230,24 @@ export function useCompany(id: string | null | undefined) {
     queryFn: () => api<Company>(`/companies/${id}`),
     enabled: Boolean(id),
   });
+}
+
+function OwnerField({ value, onChange }: { value: string | undefined; onChange: (id: string) => void }) {
+  const { user, can } = useWorkspace();
+  const team = useTeamMembers(can("team.view"));
+  if (!can("team.view")) return null;
+  const members = team.data?.filter((m) => m.status === "active") ?? [];
+  return (
+    <Field id="record-owner" label="Owner">
+      <Select value={value === undefined ? user.id : value || "unassigned"} onValueChange={(id) => onChange(id === "unassigned" ? "" : id)}>
+        <SelectTrigger id="record-owner"><SelectValue placeholder="Choose owner" /></SelectTrigger>
+        <SelectContent>
+          <SelectItem value="unassigned">Unassigned</SelectItem>
+          {members.some((m) => m.id === user.id) ? null : <SelectItem value={user.id}>You</SelectItem>}
+          {members.map((m) => <SelectItem key={m.id} value={m.id}>{m.name}</SelectItem>)}
+        </SelectContent>
+      </Select>
+      {team.isError ? <p className="text-sm text-muted-foreground">Team couldn't load. The current owner will be kept.</p> : null}
+    </Field>
+  );
 }

@@ -24,10 +24,10 @@ export function SortTh<K extends string>({ label, k, sort, dir, onSort }: { labe
   const active = sort === k;
   return (
     <th className="px-4 py-3 font-medium" aria-sort={active ? (dir === "asc" ? "ascending" : "descending") : "none"}>
-      <button type="button" onClick={() => onSort(k)} className="inline-flex items-center gap-1 hover:text-foreground">
+      <Button type="button" variant="ghost" size="sm" onClick={() => onSort(k)} className="h-auto gap-1 p-0 hover:bg-transparent">
         {label}
         {active ? dir === "asc" ? <ArrowUp className="size-3.5" /> : <ArrowDown className="size-3.5" /> : null}
-      </button>
+      </Button>
     </th>
   );
 }
@@ -49,7 +49,9 @@ export function ActiveFilters({ items, onRemove, onReset }: { items: { key: stri
   return (
     <div className="flex flex-wrap items-center gap-2">
       {items.map((f) => (
-        <button
+        <Button
+          variant="ghost"
+          size="sm"
           key={f.key}
           type="button"
           onClick={() => onRemove(f.key)}
@@ -58,7 +60,7 @@ export function ActiveFilters({ items, onRemove, onReset }: { items: { key: stri
         >
           {f.label}
           <X className="size-3.5" />
-        </button>
+        </Button>
       ))}
       <Button variant="ghost" size="sm" onClick={onReset}>Reset filters</Button>
     </div>
@@ -67,7 +69,7 @@ export function ActiveFilters({ items, onRemove, onReset }: { items: { key: stri
 
 export function Pager({ total, page, totalPages, noun, onPage }: { total: number; page: number; totalPages: number; noun: [string, string]; onPage: (p: number) => void }) {
   return (
-    <div className="flex items-center justify-between gap-3 border-t border-border px-4 py-3 text-sm text-muted-foreground">
+    <div className="flex flex-wrap items-center justify-between gap-3 border-t border-border px-4 py-3 text-sm text-muted-foreground">
       <span>{total} {total === 1 ? noun[0] : noun[1]} · Page {page} of {totalPages}</span>
       <div className="flex gap-2">
         <Button variant="secondary" size="sm" disabled={page <= 1} onClick={() => onPage(page - 1)}>

@@ -12,11 +12,11 @@ import { PermissionDenied } from "@/components/app/permission-denied";
 import { DetailSkeleton } from "@/components/app/skeletons";
 import { AddContactSheet } from "@/components/crm/add-contact-sheet";
 import { CompanyForm } from "@/components/crm/crm-forms";
-import { DetailItem } from "@/components/crm/list-kit";
+import { DetailItem, Pager } from "@/components/crm/list-kit";
 import { Button } from "@/components/ui/button";
 import { useWorkspace } from "@/contexts/workspace";
 import { api, apiList, ApiError, errorMessage, fieldErrors } from "@/lib/api";
-import { changedFields, toCompanyBody, type Company, type CompanyFields, type Contact } from "@/lib/crm";
+import { assertCompanyRemovable, normalizeWebsite, CRM_PAGE_SIZE, changedFields, toCompanyBody, type Company, type CompanyFields, type Contact } from "@/lib/crm";
 import { formatDate } from "@/lib/leads";
 import { memberName, useTeamMembers } from "@/lib/team-api";
 
@@ -36,13 +36,15 @@ export const Route = createFileRoute("/_workspace/companies_/$companyId")({
 });
 
 function toFields(c: Company): CompanyFields {
-  return { name: c.name, website: c.website ?? "", industry: c.industry ?? "", phone: c.phone ?? "", notes: c.notes ?? "" };
+  return { assignedTo: c.assignedTo ?? "", name: c.name, website: c.website ?? "", industry: c.industry ?? "", phone: c.phone ?? "", notes: c.notes ?? "" };
 }
 
 function CompanyDetailPage() {
   const { companyId } = Route.useParams();
   const { user, can, loading } = useWorkspace();
   const [editing, setEditing] = useState(false);
+  const [editBaseline, setEditBaseline] = useState<CompanyFields | null>(null);
+  const [contactsPage, setContactsPage] = useState(1);
   const [deleting, setDeleting] = useState(false);
   const [adding, setAdding] = useState(false);
   const [serverErrors, setServerErrors] = useState<Record<string, string>>({});
@@ -57,8 +59,8 @@ function CompanyDetailPage() {
     retry: (n, e) => !(e instanceof ApiError && e.status === 404) && n < 2,
   });
   const contacts = useQuery({
-    queryKey: ["company-contacts", companyId],
-    queryFn: () => apiList<Contact>("/contacts", { companyId, limit: 100, sort: "name" }),
+    queryKey: ["company-contacts", companyId, contactsPage],
+    queryFn: () => apiList<Contact>("/contacts", { companyId, page: contactsPage, limit: CRM_PAGE_SIZE, sort: "name" }),
     enabled: allowed && can("contacts.view"),
   });
   const team = useTeamMembers(!loading && can("team.view"));
@@ -81,7 +83,11 @@ function CompanyDetailPage() {
   });
 
   const remove = useMutation({
-    mutationFn: () => api(`/companies/${companyId}`, { method: "DELETE" }),
+    mutationFn: async () => {
+      const current = await apiList<Contact>("/contacts", { companyId, limit: 1 });
+      assertCompanyRemovable(current.meta.total);
+      return api(`/companies/${companyId}`, { method: "DELETE" });
+    },
     onSuccess: async () => {
       await invalidateAll();
       toast.success("Company deleted");
@@ -93,6 +99,7 @@ function CompanyDetailPage() {
   if (loading) return <div className="p-6"><DetailSkeleton /></div>;
   if (!can("companies.view")) return <PermissionDenied />;
   if (query.isError) {
+    if (query.error instanceof ApiError && query.error.status === 403) return <PermissionDenied />;
     const notFound = query.error instanceof ApiError && query.error.status === 404;
     return (
       <div className="p-6">
@@ -108,9 +115,10 @@ function CompanyDetailPage() {
   if (!company) return <div className="p-6"><DetailSkeleton /></div>;
 
   const editable = can("companies.edit");
-  const linked = contacts.data?.meta.total ?? 0;
-  const blockDelete = contacts.isLoading || contacts.isError || linked > 0;
-  const initial = toFields(company);
+  const linked = contacts.data?.meta.total;
+  const blockDelete = contacts.isFetching || contacts.isError || linked === undefined || linked > 0;
+  const initial = editBaseline ?? toFields(company);
+  const websiteHref = normalizeWebsite(company.website ?? undefined);
 
   return (
     <div className="space-y-6 p-4 sm:p-6 lg:p-8">
@@ -122,7 +130,7 @@ function CompanyDetailPage() {
         actions={
           <>
             {editable && !editing ? (
-              <Button variant="secondary" onClick={() => setEditing(true)}>
+              <Button variant="secondary" onClick={() => { setEditBaseline(toFields(company)); setServerErrors({}); setEditing(true); }}>
                 <Pencil />
                 Edit company
               </Button>
@@ -136,7 +144,7 @@ function CompanyDetailPage() {
         }
       />
 
-      <section className="rounded-xl border border-border bg-card p-5 shadow-soft">
+      <section className="min-w-0 py-1">
         {editing ? (
           <>
             <h2 className="mb-4 text-section-title text-foreground">Edit company</h2>
@@ -158,7 +166,7 @@ function CompanyDetailPage() {
             <h2 className="mb-4 text-section-title text-foreground">Details</h2>
             <dl className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
               <DetailItem label="Website">
-                {company.website ? <a className="text-primary-deep hover:underline" href={company.website} target="_blank" rel="noopener noreferrer">{company.website.replace(/^https?:\/\//, "")}</a> : "—"}
+                {websiteHref ? <a className="text-primary-deep hover:underline" href={websiteHref} target="_blank" rel="noopener noreferrer">{company.website?.replace(/^https?:\/\//, "")}</a> : "—"}
               </DetailItem>
               <DetailItem label="Business phone">{company.phone ? <a className="text-primary-deep hover:underline" href={`tel:${company.phone}`}>{company.phone}</a> : "—"}</DetailItem>
               <DetailItem label="Industry" value={company.industry} />
@@ -172,8 +180,8 @@ function CompanyDetailPage() {
       </section>
 
       {can("contacts.view") ? (
-        <section className="rounded-xl border border-border bg-card shadow-soft">
-          <div className="flex items-center justify-between gap-3 border-b border-border p-5">
+        <section className="border-t border-border pt-5">
+          <div className="flex flex-wrap items-center justify-between gap-3 border-b border-border pb-4">
             <h2 className="text-section-title text-foreground">Contacts{contacts.data ? ` (${linked})` : ""}</h2>
             {can("contacts.edit") ? (
               <Button size="sm" onClick={() => setAdding(true)}>
@@ -203,16 +211,19 @@ function CompanyDetailPage() {
               ))}
             </ul>
           )}
+          {contacts.data && contacts.data.meta.total > CRM_PAGE_SIZE ? (
+            <Pager total={contacts.data.meta.total} page={contactsPage} totalPages={Math.ceil(contacts.data.meta.total / (contacts.data.meta.limit || CRM_PAGE_SIZE))} noun={["contact", "contacts"]} onPage={setContactsPage} />
+          ) : null}
         </section>
       ) : null}
 
-      <AddContactSheet open={adding} onOpenChange={setAdding} companyId={company.id} />
+      {can("contacts.edit") ? <AddContactSheet open={adding} onOpenChange={setAdding} companyId={company.id} /> : null}
       <ConfirmDialog
         open={deleting}
         onOpenChange={setDeleting}
-        title={blockDelete ? "This company still has contacts" : "Delete this company?"}
+        title={linked === undefined ? "Contact check unavailable" : blockDelete ? "This company still has contacts" : "Delete this company?"}
         description={
-          blockDelete
+          linked === undefined ? "We need to check the linked contacts before this company can be deleted. Retry loading the contacts first." : blockDelete
             ? `${linked || "Some"} contact${linked === 1 ? " is" : "s are"} linked to this company. Move them to another company or unlink them first, so no contact is left pointing at a missing company.`
             : "This permanently removes the company for everyone in your workspace."
         }

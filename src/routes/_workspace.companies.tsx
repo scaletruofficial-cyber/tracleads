@@ -16,7 +16,7 @@ import { Button } from "@/components/ui/button";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Sheet, SheetContent, SheetDescription, SheetHeader, SheetTitle } from "@/components/ui/sheet";
 import { useWorkspace } from "@/contexts/workspace";
-import { api, apiList, errorMessage, fieldErrors } from "@/lib/api";
+import { api, apiList, ApiError, errorMessage, fieldErrors } from "@/lib/api";
 import {
   CRM_PAGE_SIZE,
   CRM_SORT_LABEL,
@@ -27,6 +27,7 @@ import {
   websiteHost,
   type Company,
   type CompanyFields,
+  type Contact,
   type CrmSort,
 } from "@/lib/crm";
 import { formatDate } from "@/lib/leads";
@@ -90,7 +91,6 @@ function CompaniesPage() {
 
   const data = listQuery.data;
   const totalPages = data ? Math.max(1, Math.ceil(data.meta.total / (data.meta.limit || CRM_PAGE_SIZE))) : 1;
-  const count = (c: Company) => (typeof c.contactCount === "number" ? String(c.contactCount) : "—");
   const addButton = canCreate ? (
     <Button onClick={() => setAddOpen(true)}>
       <Plus />
@@ -121,7 +121,7 @@ function CompaniesPage() {
       </div>
 
       {listQuery.isError ? (
-        <ErrorState title="We couldn't load your companies" description={errorMessage(listQuery.error)} onRetry={() => void listQuery.refetch()} />
+        listQuery.error instanceof ApiError && listQuery.error.status === 403 ? <PermissionDenied /> : <ErrorState title="We couldn't load your companies" description={errorMessage(listQuery.error)} onRetry={() => void listQuery.refetch()} />
       ) : !data ? (
         <TableSkeleton rows={6} columns={5} />
       ) : data.data.length === 0 && !filtered ? (
@@ -154,7 +154,7 @@ function CompaniesPage() {
                   </td>
                   <td className="max-w-[200px] truncate px-4 py-3 text-muted-foreground">{websiteHost(c.website)}</td>
                   <td className="px-4 py-3 text-muted-foreground">{c.phone ?? "—"}</td>
-                  <td className="px-4 py-3 text-muted-foreground">{count(c)}</td>
+                  <td className="px-4 py-3 text-muted-foreground"><CompanyContactCount company={c} /></td>
                   <td className="px-4 py-3 text-muted-foreground">{formatDate(c.createdAt)}</td>
                 </tr>
               ))}
@@ -166,7 +166,7 @@ function CompaniesPage() {
                 <Link to="/companies/$companyId" params={{ companyId: c.id }} className="block space-y-1 p-4 hover:bg-muted/30">
                   <span className="block truncate font-medium text-foreground">{c.name}</span>
                   <p className="truncate text-sm text-muted-foreground">{[c.industry, c.website ? websiteHost(c.website) : null].filter(Boolean).join(" · ") || "No details yet"}</p>
-                  {typeof c.contactCount === "number" ? <p className="text-sm text-muted-foreground">{c.contactCount} contact{c.contactCount === 1 ? "" : "s"}</p> : null}
+                  <p className="text-sm text-muted-foreground"><CompanyContactCount company={c} /> contacts</p>
                 </Link>
               </li>
             ))}
@@ -178,6 +178,17 @@ function CompaniesPage() {
       {canCreate ? <AddCompanySheet open={addOpen} onOpenChange={setAddOpen} /> : null}
     </div>
   );
+}
+
+function CompanyContactCount({ company }: { company: Company }) {
+  const { can } = useWorkspace();
+  const count = useQuery({
+    queryKey: ["company-contacts", company.id, "count"],
+    queryFn: () => apiList<Contact>("/contacts", { companyId: company.id, limit: 1 }).then((r) => r.meta.total),
+    enabled: can("contacts.view") && company.contactCount === undefined,
+    staleTime: 30_000,
+  });
+  return <span>{company.contactCount ?? count.data ?? (count.isFetching ? "…" : "—")}</span>;
 }
 
 function AddCompanySheet({ open, onOpenChange }: { open: boolean; onOpenChange: (o: boolean) => void }) {
