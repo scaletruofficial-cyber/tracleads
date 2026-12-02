@@ -15,5 +15,5 @@
 - [ ] API phase 2: deals, tasks, calendar, reports page/export, settings, integrations, audit log, live updates, platform admin
 - [ ] Google sign-in — not in the API guide yet (button shows "coming soon")
 
-- [ ] Sprint 5: Contacts & Companies — finish UI, API wiring and local tests
+- [x] Sprint 5 frontend: Contacts & Companies lists, forms, details, owner selection, relationships, persisted-count queries, search/filter/sort/pagination, duplicate warning and guarded deletion; 41 unit tests and fixture-backed desktop/mobile browser checks passed
 - [ ] Sprint 5 live persistence, permissions, tenant isolation and atomic relationship-safe deletion — blocked on hosted API address and external backend access
