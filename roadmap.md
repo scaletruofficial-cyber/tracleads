@@ -12,8 +12,10 @@
 - [x] Invitation emails — now sent by the user's own backend
 - [x] Switch to the user's REST API (core): sign-in, sign-up, password reset, email verification, accept invite, leads (incl. convert/delete), team, dashboard
 - [ ] Point the app at the live API address — waiting on the user's hosted API URL
-- [ ] API phase 2: deals, tasks, calendar, reports page/export, settings, integrations, audit log, live updates, platform admin
+- [ ] API phase 2: tasks, calendar, reports page/export, settings, integrations, audit log, live updates, platform admin
 - [ ] Google sign-in — not in the API guide yet (button shows "coming soon")
 
 - [x] Sprint 5 frontend: Contacts & Companies lists, forms, details, owner selection, relationships, persisted-count queries, search/filter/sort/pagination, duplicate warning and guarded deletion; 41 unit tests and fixture-backed desktop/mobile browser checks passed
 - [ ] Sprint 5 live persistence, permissions, tenant isolation and atomic relationship-safe deletion — blocked on hosted API address and external backend access
+- [ ] Sprint 6: Deals & Pipeline — implement the documented /deals API integration, pipeline/list views, record forms and detail screen
+- [ ] Sprint 6 live verification — blocked until the hosted API address is available

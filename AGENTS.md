@@ -21,3 +21,5 @@
 - All auth and CRM data goes through the external Tracleads REST API via `src/lib/api.ts` (base `VITE_API_URL`); role checks in `src/lib/roles.ts` only hide controls. Why: the user's own backend is the source of truth and enforces permissions.
 
 - Contacts and Companies share browser-safe validation and partial-update helpers in `src/lib/crm.ts` and reusable forms in `src/components/crm`; invalidate list, detail and relationship queries after writes. Why: association edits must stay consistent without replacing the external API.
+
+- Deals use browser-safe domain and validation helpers in `src/lib/deals.ts`, reusable forms in `src/components/deals`, and the documented REST API for persistence. Why: keep deal rules consistent while the user's backend remains authoritative for workspace isolation and permissions.
