@@ -40,6 +40,7 @@ import { Route as AuthResetPasswordRouteImport } from './routes/auth.reset-passw
 import { Route as AuthSignupRouteImport } from './routes/auth.signup'
 import { Route as WorkspaceCompaniesCompanyIdRouteImport } from './routes/_workspace.companies_.$companyId'
 import { Route as WorkspaceContactsContactIdRouteImport } from './routes/_workspace.contacts_.$contactId'
+import { Route as WorkspaceDealsDealIdRouteImport } from './routes/_workspace.deals_.$dealId'
 import { Route as WorkspaceLeadsLeadIdRouteImport } from './routes/_workspace.leads_.$leadId'
 
 const SiteRoute = SiteRouteImport.update({
@@ -197,6 +198,11 @@ const WorkspaceContactsContactIdRoute =
     path: '/contacts/$contactId',
     getParentRoute: () => WorkspaceRoute,
   } as any)
+const WorkspaceDealsDealIdRoute = WorkspaceDealsDealIdRouteImport.update({
+  id: '/deals_/$dealId',
+  path: '/deals/$dealId',
+  getParentRoute: () => WorkspaceRoute,
+} as any)
 const WorkspaceLeadsLeadIdRoute = WorkspaceLeadsLeadIdRouteImport.update({
   id: '/leads_/$leadId',
   path: '/leads/$leadId',
@@ -233,6 +239,7 @@ export interface FileRoutesByFullPath {
   '/auth/signup': typeof AuthSignupRoute
   '/companies/$companyId': typeof WorkspaceCompaniesCompanyIdRoute
   '/contacts/$contactId': typeof WorkspaceContactsContactIdRoute
+  '/deals/$dealId': typeof WorkspaceDealsDealIdRoute
   '/leads/$leadId': typeof WorkspaceLeadsLeadIdRoute
 }
 export interface FileRoutesByTo {
@@ -265,6 +272,7 @@ export interface FileRoutesByTo {
   '/auth/signup': typeof AuthSignupRoute
   '/companies/$companyId': typeof WorkspaceCompaniesCompanyIdRoute
   '/contacts/$contactId': typeof WorkspaceContactsContactIdRoute
+  '/deals/$dealId': typeof WorkspaceDealsDealIdRoute
   '/leads/$leadId': typeof WorkspaceLeadsLeadIdRoute
 }
 export interface FileRoutesById {
@@ -300,6 +308,7 @@ export interface FileRoutesById {
   '/_site/': typeof SiteIndexRoute
   '/_workspace/companies_/$companyId': typeof WorkspaceCompaniesCompanyIdRoute
   '/_workspace/contacts_/$contactId': typeof WorkspaceContactsContactIdRoute
+  '/_workspace/deals_/$dealId': typeof WorkspaceDealsDealIdRoute
   '/_workspace/leads_/$leadId': typeof WorkspaceLeadsLeadIdRoute
 }
 export interface FileRouteTypes {
@@ -334,6 +343,7 @@ export interface FileRouteTypes {
     | '/auth/signup'
     | '/companies/$companyId'
     | '/contacts/$contactId'
+    | '/deals/$dealId'
     | '/leads/$leadId'
   fileRoutesByTo: FileRoutesByTo
   to:
@@ -366,6 +376,7 @@ export interface FileRouteTypes {
     | '/auth/signup'
     | '/companies/$companyId'
     | '/contacts/$contactId'
+    | '/deals/$dealId'
     | '/leads/$leadId'
   id:
     | '__root__'
@@ -400,6 +411,7 @@ export interface FileRouteTypes {
     | '/_site/'
     | '/_workspace/companies_/$companyId'
     | '/_workspace/contacts_/$contactId'
+    | '/_workspace/deals_/$dealId'
     | '/_workspace/leads_/$leadId'
   fileRoutesById: FileRoutesById
 }
@@ -632,6 +644,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof WorkspaceContactsContactIdRouteImport
       parentRoute: typeof WorkspaceRoute
     }
+    '/_workspace/deals_/$dealId': {
+      id: '/_workspace/deals_/$dealId'
+      path: '/deals/$dealId'
+      fullPath: '/deals/$dealId'
+      preLoaderRoute: typeof WorkspaceDealsDealIdRouteImport
+      parentRoute: typeof WorkspaceRoute
+    }
     '/_workspace/leads_/$leadId': {
       id: '/_workspace/leads_/$leadId'
       path: '/leads/$leadId'
@@ -679,6 +698,7 @@ interface WorkspaceRouteChildren {
   WorkspaceTeamRoute: typeof WorkspaceTeamRoute
   WorkspaceCompaniesCompanyIdRoute: typeof WorkspaceCompaniesCompanyIdRoute
   WorkspaceContactsContactIdRoute: typeof WorkspaceContactsContactIdRoute
+  WorkspaceDealsDealIdRoute: typeof WorkspaceDealsDealIdRoute
   WorkspaceLeadsLeadIdRoute: typeof WorkspaceLeadsLeadIdRoute
 }
 
@@ -695,6 +715,7 @@ const WorkspaceRouteChildren: WorkspaceRouteChildren = {
   WorkspaceTeamRoute: WorkspaceTeamRoute,
   WorkspaceCompaniesCompanyIdRoute: WorkspaceCompaniesCompanyIdRoute,
   WorkspaceContactsContactIdRoute: WorkspaceContactsContactIdRoute,
+  WorkspaceDealsDealIdRoute: WorkspaceDealsDealIdRoute,
   WorkspaceLeadsLeadIdRoute: WorkspaceLeadsLeadIdRoute,
 }
 

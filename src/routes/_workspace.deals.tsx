@@ -19,7 +19,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { Sheet, SheetContent, SheetDescription, SheetHeader, SheetTitle } from "@/components/ui/sheet";
 import { useWorkspace } from "@/contexts/workspace";
 import { api, apiList, ApiError, errorMessage, fieldErrors } from "@/lib/api";
-import { CRM_PAGE_SIZE, type Company, type Contact } from "@/lib/crm";
+import type { Company, Contact } from "@/lib/crm";
 import { DEAL_PAGE_SIZE, DEAL_SORT_LABELS, DEAL_SORTS, DEAL_STAGE_LABELS, DEAL_STAGES, OPEN_DEAL_STAGES, CLOSED_DEAL_STAGES, allDeals, dealApiSort, dealsSearchSchema, formatDealValue, toDealBody, type Deal, type DealFields, type DealSort, type DealStage } from "@/lib/deals";
 import { formatDate } from "@/lib/leads";
 import { memberName, useTeamMembers } from "@/lib/team-api";
@@ -150,7 +150,7 @@ function DealsPage() {
       <section className="space-y-4 rounded-xl border border-border bg-card p-4 shadow-soft" aria-label="Deal search and filters">
         <div className="grid gap-3 md:grid-cols-[minmax(0,1fr)_repeat(3,minmax(0,180px))]">
           <SearchInput aria-label="Search deals" placeholder="Search deal names" value={q} onChange={(event) => setQ(event.target.value)} />
-          <FilterSelect label="Stage" allLabel="All stages" value={search.stage} options={DEAL_STAGES.map((stage) => [stage, DEAL_STAGE_LABELS[stage]])} onChange={(stage) => update({ stage: stage as DealStage | undefined })} />
+          <FilterSelect label="Stage" allLabel="All stages" value={search.stage} options={DEAL_STAGES.map((stage) => [stage, DEAL_STAGE_LABELS[stage]] as [string, string])} onChange={(stage) => update({ stage: stage as DealStage | undefined })} />
           <FilterSelect
             label="Owner"
             allLabel="Everyone"
@@ -158,7 +158,7 @@ function DealsPage() {
             options={[["me", "My deals"], ...members.filter((member) => member.id !== user.id).map((member) => [member.id, member.name] as [string, string])]}
             onChange={(assignee) => update({ assignee })}
           />
-          <FilterSelect label="Company" allLabel="All companies" value={search.company} options={companiesData.map((company) => [company.id, company.name])} onChange={(company) => update({ company })} />
+          <FilterSelect label="Company" allLabel="All companies" value={search.company} options={companiesData.map((company) => [company.id, company.name] as [string, string])} onChange={(company) => update({ company })} />
         </div>
         <div className="flex flex-wrap items-center justify-between gap-3">
           <ActiveFilters items={activeFilters} onRemove={(key) => update({ [key]: undefined })} onReset={() => void navigate({ search: {} })} />

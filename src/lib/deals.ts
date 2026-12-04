@@ -3,6 +3,7 @@ import { apiList } from "@/lib/api";
 
 export const DEAL_STAGES = ["new", "qualified", "proposal", "negotiation", "won", "lost"] as const;
 export type DealStage = (typeof DEAL_STAGES)[number];
+export const DEAL_PAGE_SIZE = 25;
 
 export const OPEN_DEAL_STAGES = ["new", "qualified", "proposal", "negotiation"] as const satisfies readonly DealStage[];
 export const CLOSED_DEAL_STAGES = ["won", "lost"] as const satisfies readonly DealStage[];
