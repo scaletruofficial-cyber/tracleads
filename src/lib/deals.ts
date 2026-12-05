@@ -158,7 +158,7 @@ export async function allDeals(filters: DealFilters = {}): Promise<Deal[]> {
       stage: filters.stage,
       assignedTo: filters.assignee,
       companyId: filters.company,
-      sort: "-updatedAt",
+      sort: "-createdAt",
     });
     records.push(...result.data);
     if (records.length >= result.meta.total || result.data.length === 0) return records;

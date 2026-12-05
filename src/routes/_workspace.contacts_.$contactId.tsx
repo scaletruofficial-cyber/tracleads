@@ -12,6 +12,7 @@ import { PermissionDenied } from "@/components/app/permission-denied";
 import { DetailSkeleton } from "@/components/app/skeletons";
 import { ContactForm, useCompany } from "@/components/crm/crm-forms";
 import { DetailItem } from "@/components/crm/list-kit";
+import { RelatedDeals } from "@/components/deals/related-deals";
 import { Button } from "@/components/ui/button";
 import { useWorkspace } from "@/contexts/workspace";
 import { api, ApiError, errorMessage, fieldErrors } from "@/lib/api";
@@ -189,6 +190,8 @@ function ContactDetailPage() {
           </section>
         </aside>
       </div>
+
+      {can("deals.view") ? <RelatedDeals contactId={contact.id} /> : null}
 
       <ConfirmDialog
         open={deleting}

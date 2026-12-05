@@ -31,11 +31,13 @@ describe("Sprint 6 deal rules", () => {
     expect(dealFieldsSchema.safeParse({ ...validFields, value: "-0.01" }).success).toBe(false);
     expect(dealFieldsSchema.safeParse({ ...validFields, currency: "US" }).success).toBe(false);
     expect(dealFieldsSchema.safeParse({ ...validFields, stage: "discovery" }).success).toBe(false);
+    expect(dealFieldsSchema.safeParse({ ...validFields, expectedCloseDate: "2027-02-30" }).success).toBe(false);
   });
 
   it("normalizes deal input, uses NGN by default, and preserves optional relationships", () => {
     const parsed = dealFieldsSchema.parse(validFields);
-    expect(toDealBody(parsed)).toEqual({
+    const body = toDealBody(parsed);
+    expect(body).toEqual({
       title: "Website redesign",
       value: 1250.5,
       currency: "NGN",
@@ -46,6 +48,7 @@ describe("Sprint 6 deal rules", () => {
       companyId: null,
       assignedTo: null,
     });
+    expect(body).not.toHaveProperty("workspaceId");
   });
 
   it("serializes dates and allows unprivileged users to assign only through the backend default", () => {

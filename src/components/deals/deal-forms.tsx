@@ -96,33 +96,33 @@ export function DealForm({ initial, submitting, submitLabel, serverErrors = {}, 
 
   return (
     <form onSubmit={submit} noValidate className="space-y-5">
-      <Field id="deal-title" label="Deal name" required error={shown.title}>
+      <Field id="deal-title" label="Deal name" required error={shown["title"]}>
         <Input id="deal-title" value={values.title} onChange={(event) => set("title", event.target.value)} autoComplete="off" {...aria("title")} />
       </Field>
 
       <div className="grid gap-5 sm:grid-cols-2">
-        <Field id="deal-value" label="Value" required error={shown.value}>
+        <Field id="deal-value" label="Value" required error={shown["value"]}>
           <Input id="deal-value" type="number" min="0" step="any" inputMode="decimal" value={values.value} onChange={(event) => set("value", event.target.value)} {...aria("value")} />
         </Field>
-        <Field id="deal-currency" label="Currency" required error={shown.currency}>
+        <Field id="deal-currency" label="Currency" required error={shown["currency"]}>
           <Input id="deal-currency" maxLength={3} autoCapitalize="characters" value={values.currency} onChange={(event) => set("currency", event.target.value.toUpperCase())} {...aria("currency")} />
         </Field>
       </div>
 
       <div className="grid gap-5 sm:grid-cols-2">
-        <Field id="deal-stage" label="Stage" required error={shown.stage}>
+        <Field id="deal-stage" label="Stage" required error={shown["stage"]}>
           <Select value={values.stage} onValueChange={(value) => set("stage", value as DealStage)}>
             <SelectTrigger id="deal-stage" aria-label="Deal stage"><SelectValue /></SelectTrigger>
             <SelectContent>{DEAL_STAGES.map((stage) => <SelectItem key={stage} value={stage}>{DEAL_STAGE_LABELS[stage]}</SelectItem>)}</SelectContent>
           </Select>
         </Field>
-        <Field id="deal-close-date" label="Expected close date" error={shown.expectedCloseDate}>
+        <Field id="deal-close-date" label="Expected close date" error={shown["expectedCloseDate"]}>
           <Input id="deal-close-date" type="date" value={values.expectedCloseDate} onChange={(event) => set("expectedCloseDate", event.target.value)} {...aria("expectedCloseDate")} />
         </Field>
       </div>
 
       <div className="grid gap-5 sm:grid-cols-2">
-        <Field id="deal-contact" label="Primary contact" error={shown.contactId}>
+        <Field id="deal-contact" label="Primary contact" error={shown["contactId"]}>
           <Select value={values.contactId || NONE} onValueChange={(value) => set("contactId", value === NONE ? "" : value)}>
             <SelectTrigger id="deal-contact"><SelectValue placeholder={contacts.isLoading ? "Loading contacts…" : "No contact"} /></SelectTrigger>
             <SelectContent>
@@ -132,7 +132,7 @@ export function DealForm({ initial, submitting, submitLabel, serverErrors = {}, 
           </Select>
           {contacts.isError ? <p className="text-sm text-muted-foreground">Contacts couldn't load. Try again before selecting a contact.</p> : null}
         </Field>
-        <Field id="deal-company" label="Company" error={shown.companyId}>
+        <Field id="deal-company" label="Company" error={shown["companyId"]}>
           <Select value={values.companyId || NONE} onValueChange={(value) => set("companyId", value === NONE ? "" : value)}>
             <SelectTrigger id="deal-company"><SelectValue placeholder={companies.isLoading ? "Loading companies…" : "No company"} /></SelectTrigger>
             <SelectContent>
@@ -153,7 +153,7 @@ export function DealForm({ initial, submitting, submitLabel, serverErrors = {}, 
       ) : null}
 
       {canAssign ? (
-        <Field id="deal-owner" label="Owner" error={shown.assignedTo}>
+        <Field id="deal-owner" label="Owner" error={shown["assignedTo"]}>
           <Select value={values.assignedTo || NONE} onValueChange={(value) => set("assignedTo", value === NONE ? "" : value)}>
             <SelectTrigger id="deal-owner"><SelectValue placeholder="Choose owner" /></SelectTrigger>
             <SelectContent>
@@ -167,7 +167,7 @@ export function DealForm({ initial, submitting, submitLabel, serverErrors = {}, 
         </Field>
       ) : null}
 
-      <Field id="deal-notes" label="Notes" error={shown.notes}>
+      <Field id="deal-notes" label="Notes" error={shown["notes"]}>
         <Textarea id="deal-notes" rows={4} value={values.notes} onChange={(event) => set("notes", event.target.value)} {...aria("notes")} />
       </Field>
 

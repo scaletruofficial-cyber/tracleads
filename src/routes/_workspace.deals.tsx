@@ -19,8 +19,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { Sheet, SheetContent, SheetDescription, SheetHeader, SheetTitle } from "@/components/ui/sheet";
 import { useWorkspace } from "@/contexts/workspace";
 import { api, apiList, ApiError, errorMessage, fieldErrors } from "@/lib/api";
-import type { Company, Contact } from "@/lib/crm";
-import { DEAL_PAGE_SIZE, DEAL_SORT_LABELS, DEAL_SORTS, DEAL_STAGE_LABELS, DEAL_STAGES, OPEN_DEAL_STAGES, CLOSED_DEAL_STAGES, allDeals, dealApiSort, dealsSearchSchema, formatDealValue, toDealBody, type Deal, type DealFields, type DealSort, type DealStage } from "@/lib/deals";
+import { DEAL_PAGE_SIZE, DEAL_STAGE_LABELS, DEAL_STAGES, OPEN_DEAL_STAGES, CLOSED_DEAL_STAGES, allDeals, dealApiSort, dealsSearchSchema, formatDealValue, toDealBody, type Deal, type DealFields, type DealSort, type DealStage } from "@/lib/deals";
 import { formatDate } from "@/lib/leads";
 import { memberName, useTeamMembers } from "@/lib/team-api";
 import { useCompanyOptions } from "@/components/crm/crm-forms";
@@ -116,7 +115,7 @@ function DealsPage() {
   });
   const requestStageChange = (deal: Deal, stage: DealStage) => {
     if (deal.stage === stage) return;
-    if (CLOSED_DEAL_STAGES.includes(deal.stage) && OPEN_DEAL_STAGES.includes(stage as (typeof OPEN_DEAL_STAGES)[number])) {
+    if (CLOSED_DEAL_STAGES.some((closedStage) => closedStage === deal.stage) && OPEN_DEAL_STAGES.some((openStage) => openStage === stage)) {
       setReopenRequest({ deal, stage });
       return;
     }

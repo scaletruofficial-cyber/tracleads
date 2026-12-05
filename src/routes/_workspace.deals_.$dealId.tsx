@@ -1,6 +1,6 @@
 import { Link, createFileRoute, useNavigate } from "@tanstack/react-router";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { ArrowUpLeft, Building2, CalendarDays, Pencil, Trash2, Trophy, UserRound, X } from "lucide-react";
+import { ArrowUpLeft, Building2, CalendarDays, Handshake, Pencil, Trash2, Trophy, UserRound, X } from "lucide-react";
 import { useState } from "react";
 import { toast } from "sonner";
 
@@ -145,7 +145,7 @@ function DealDetailPage() {
   if (!deal) return <div className="p-6"><DetailSkeleton /></div>;
 
   const initial = baseline ?? dealToFields(deal);
-  const closed = CLOSED_DEAL_STAGES.includes(deal.stage);
+  const closed = CLOSED_DEAL_STAGES.some((closedStage) => closedStage === deal.stage);
   const owner = memberName(team.data ?? [], deal.assignedTo, user.id);
   const saveFields = (fields: DealFields) => {
     const before = toDealBody(dealToFields(deal), canAssign);
@@ -160,7 +160,7 @@ function DealDetailPage() {
   };
   const requestStage = (stage: DealStage) => {
     if (stage === deal.stage) return;
-    if (closed && OPEN_DEAL_STAGES.includes(stage as (typeof OPEN_DEAL_STAGES)[number])) {
+    if (closed && OPEN_DEAL_STAGES.some((openStage) => openStage === stage)) {
       setReopenRequest({ stage });
       return;
     }
@@ -197,7 +197,7 @@ function DealDetailPage() {
             serverErrors={serverErrors}
             canAssign={canAssign}
             onSubmit={(fields) => {
-              if (closed && OPEN_DEAL_STAGES.includes(fields.stage as (typeof OPEN_DEAL_STAGES)[number])) {
+              if (closed && OPEN_DEAL_STAGES.some((openStage) => openStage === fields.stage)) {
                 setReopenRequest({ stage: fields.stage, fields });
                 return;
               }
@@ -294,7 +294,7 @@ function DealDetailPage() {
 }
 
 function StageProgress({ stage }: { stage: DealStage }) {
-  const currentIndex = OPEN_DEAL_STAGES.indexOf(stage as (typeof OPEN_DEAL_STAGES)[number]);
+  const currentIndex = OPEN_DEAL_STAGES.findIndex((openStage) => openStage === stage);
   return (
     <ol className="grid grid-cols-2 gap-3 sm:grid-cols-4">
       {OPEN_DEAL_STAGES.map((item, index) => (

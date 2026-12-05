@@ -13,6 +13,7 @@ import { DetailSkeleton } from "@/components/app/skeletons";
 import { AddContactSheet } from "@/components/crm/add-contact-sheet";
 import { CompanyForm } from "@/components/crm/crm-forms";
 import { DetailItem, Pager } from "@/components/crm/list-kit";
+import { RelatedDeals } from "@/components/deals/related-deals";
 import { Button } from "@/components/ui/button";
 import { useWorkspace } from "@/contexts/workspace";
 import { api, apiList, ApiError, errorMessage, fieldErrors } from "@/lib/api";
@@ -216,6 +217,8 @@ function CompanyDetailPage() {
           ) : null}
         </section>
       ) : null}
+
+      {can("deals.view") ? <RelatedDeals companyId={company.id} /> : null}
 
       {can("contacts.edit") ? <AddContactSheet open={adding} onOpenChange={setAdding} companyId={company.id} /> : null}
       <ConfirmDialog
