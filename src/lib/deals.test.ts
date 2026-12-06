@@ -7,6 +7,7 @@ import {
   OPEN_DEAL_STAGES,
   changedDealFields,
   dealFieldsSchema,
+  dealTotalsByCurrency,
   dealToFields,
   toDealBody,
   type Deal,
@@ -80,5 +81,13 @@ describe("Sprint 6 deal rules", () => {
       createdAt: "2026-12-01T12:00:00.000Z",
     };
     expect(dealToFields(deal).expectedCloseDate).toBe("2027-01-05");
+  });
+
+  it("keeps pipeline totals separate when deals use different currencies", () => {
+    expect(dealTotalsByCurrency([
+      { currency: "NGN", value: 1200 },
+      { currency: "USD", value: 45 },
+      { currency: "NGN", value: 300 },
+    ])).toEqual({ NGN: 1500, USD: 45 });
   });
 });

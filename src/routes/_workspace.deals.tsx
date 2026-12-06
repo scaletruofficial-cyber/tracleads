@@ -19,7 +19,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { Sheet, SheetContent, SheetDescription, SheetHeader, SheetTitle } from "@/components/ui/sheet";
 import { useWorkspace } from "@/contexts/workspace";
 import { api, apiList, ApiError, errorMessage, fieldErrors } from "@/lib/api";
-import { DEAL_PAGE_SIZE, DEAL_STAGE_LABELS, DEAL_STAGES, OPEN_DEAL_STAGES, CLOSED_DEAL_STAGES, allDeals, dealApiSort, dealsSearchSchema, formatDealValue, toDealBody, type Deal, type DealFields, type DealSort, type DealStage } from "@/lib/deals";
+import { DEAL_PAGE_SIZE, DEAL_STAGE_LABELS, DEAL_STAGES, OPEN_DEAL_STAGES, CLOSED_DEAL_STAGES, allDeals, dealApiSort, dealTotalsByCurrency, dealsSearchSchema, formatDealValue, toDealBody, type Deal, type DealFields, type DealSort, type DealStage } from "@/lib/deals";
 import { formatDate } from "@/lib/leads";
 import { memberName, useTeamMembers } from "@/lib/team-api";
 import { useCompanyOptions } from "@/components/crm/crm-forms";
@@ -318,7 +318,8 @@ function StageColumn({
   companyName: (id: string | null) => string | null;
   ownerName: (id: string | null) => string;
 }) {
-  const total = deals.reduce((sum, deal) => sum + deal.value, 0);
+  const totalByCurrency = dealTotalsByCurrency(deals);
+  const totalSummary = Object.entries(totalByCurrency).map(([currency, value]) => formatDealValue(value, currency)).join(" · ");
   return (
     <section className="min-w-0 overflow-hidden rounded-xl border border-border bg-muted/30" aria-label={`${DEAL_STAGE_LABELS[stage]} deals`}>
       <header className="border-b border-border bg-card px-4 py-3">
@@ -326,7 +327,7 @@ function StageColumn({
           <h3 className="truncate font-semibold text-foreground">{DEAL_STAGE_LABELS[stage]}</h3>
           <Badge variant="secondary">{deals.length}</Badge>
         </div>
-        <p className="mt-1 text-sm text-muted-foreground">{formatDealValue(total, deals[0]?.currency ?? "NGN")} total</p>
+        <p className="mt-1 text-sm text-muted-foreground">{totalSummary ? `${totalSummary} total` : "No deal value"}</p>
       </header>
       <ul className="max-h-[70vh] min-h-32 space-y-3 overflow-y-auto p-3">
         {deals.length ? deals.map((deal) => (

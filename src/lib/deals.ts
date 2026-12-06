@@ -177,3 +177,12 @@ export function formatDealValue(value: number, currency = "NGN"): string {
     return `${currency} ${new Intl.NumberFormat().format(value)}`;
   }
 }
+
+/** Keeps pipeline totals separate by currency; no conversion rate is invented. */
+export function dealTotalsByCurrency(deals: Pick<Deal, "value" | "currency">[]): Record<string, number> {
+  return deals.reduce<Record<string, number>>((totals, deal) => {
+    const currency = deal.currency || "NGN";
+    totals[currency] = (totals[currency] ?? 0) + deal.value;
+    return totals;
+  }, {});
+}
