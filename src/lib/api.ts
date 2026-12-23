@@ -42,6 +42,12 @@ export function hasTokens(): boolean {
   return Boolean(accessToken && refreshToken);
 }
 
+/** Current access token, for the real-time connection. */
+export function getAccessToken(): string | null {
+  load();
+  return accessToken;
+}
+
 export function setTokens(access: string, refresh: string) {
   accessToken = access;
   refreshToken = refresh;
@@ -123,6 +129,9 @@ function refreshOnce(): Promise<boolean> {
   }
   return refreshing;
 }
+
+/** Refreshes the access token (shared with API calls, so only one refresh runs at a time). */
+export const refreshAccessToken = () => refreshOnce();
 
 type RequestOptions = {
   method?: "GET" | "POST" | "PATCH" | "DELETE";

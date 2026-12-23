@@ -4,6 +4,7 @@ import { ArrowUpLeft, Building2, CalendarDays, Handshake, Pencil, Trash2, Trophy
 import { useState } from "react";
 import { toast } from "sonner";
 
+import { RecordActivity } from "@/components/activity/record-activity";
 import { ConfirmDialog } from "@/components/app/confirm-dialog";
 import { EmptyState } from "@/components/app/empty-state";
 import { ErrorState } from "@/components/app/error-state";
@@ -236,6 +237,7 @@ function DealDetailPage() {
                 </div>
               ) : null}
             </section>
+            <RecordActivity kind="deal" id={deal.id} />
           </section>
 
           <aside className="space-y-6 lg:border-l lg:border-border lg:pl-6">

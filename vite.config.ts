@@ -6,10 +6,12 @@
 // You can pass additional config via defineConfig({ vite: { ... }, etc... }) if needed.
 import { defineConfig } from "@lovable.dev/vite-tanstack-config";
 
+// Static-site build: the app is a single-page app that talks to the Tracleads API from the browser,
+// so it is built as a SPA (an index.html shell plus assets) with no server runtime.
+// `npm run build` writes the deployable site to dist/client/.
 export default defineConfig({
+  nitro: false,
   tanstackStart: {
-    // Redirect TanStack Start's bundled server entry to src/server.ts (our SSR error wrapper).
-    // nitro/vite builds from this
-    server: { entry: "server" },
+    spa: { enabled: true, prerender: { outputPath: "/index.html" } },
   },
 });

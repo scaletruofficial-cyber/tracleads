@@ -30,6 +30,7 @@ import { Route as WorkspaceContactsRouteImport } from './routes/_workspace.conta
 import { Route as WorkspaceDashboardRouteImport } from './routes/_workspace.dashboard'
 import { Route as WorkspaceDealsRouteImport } from './routes/_workspace.deals'
 import { Route as WorkspaceLeadsRouteImport } from './routes/_workspace.leads'
+import { Route as WorkspaceNotificationsRouteImport } from './routes/_workspace.notifications'
 import { Route as WorkspaceReportsRouteImport } from './routes/_workspace.reports'
 import { Route as WorkspaceSettingsRouteImport } from './routes/_workspace.settings'
 import { Route as WorkspaceTasksRouteImport } from './routes/_workspace.tasks'
@@ -146,6 +147,11 @@ const WorkspaceLeadsRoute = WorkspaceLeadsRouteImport.update({
   path: '/leads',
   getParentRoute: () => WorkspaceRoute,
 } as any)
+const WorkspaceNotificationsRoute = WorkspaceNotificationsRouteImport.update({
+  id: '/notifications',
+  path: '/notifications',
+  getParentRoute: () => WorkspaceRoute,
+} as any)
 const WorkspaceReportsRoute = WorkspaceReportsRouteImport.update({
   id: '/reports',
   path: '/reports',
@@ -229,6 +235,7 @@ export interface FileRoutesByFullPath {
   '/dashboard': typeof WorkspaceDashboardRoute
   '/deals': typeof WorkspaceDealsRoute
   '/leads': typeof WorkspaceLeadsRoute
+  '/notifications': typeof WorkspaceNotificationsRoute
   '/reports': typeof WorkspaceReportsRoute
   '/settings': typeof WorkspaceSettingsRoute
   '/tasks': typeof WorkspaceTasksRoute
@@ -262,6 +269,7 @@ export interface FileRoutesByTo {
   '/dashboard': typeof WorkspaceDashboardRoute
   '/deals': typeof WorkspaceDealsRoute
   '/leads': typeof WorkspaceLeadsRoute
+  '/notifications': typeof WorkspaceNotificationsRoute
   '/reports': typeof WorkspaceReportsRoute
   '/settings': typeof WorkspaceSettingsRoute
   '/tasks': typeof WorkspaceTasksRoute
@@ -297,6 +305,7 @@ export interface FileRoutesById {
   '/_workspace/dashboard': typeof WorkspaceDashboardRoute
   '/_workspace/deals': typeof WorkspaceDealsRoute
   '/_workspace/leads': typeof WorkspaceLeadsRoute
+  '/_workspace/notifications': typeof WorkspaceNotificationsRoute
   '/_workspace/reports': typeof WorkspaceReportsRoute
   '/_workspace/settings': typeof WorkspaceSettingsRoute
   '/_workspace/tasks': typeof WorkspaceTasksRoute
@@ -333,6 +342,7 @@ export interface FileRouteTypes {
     | '/dashboard'
     | '/deals'
     | '/leads'
+    | '/notifications'
     | '/reports'
     | '/settings'
     | '/tasks'
@@ -366,6 +376,7 @@ export interface FileRouteTypes {
     | '/dashboard'
     | '/deals'
     | '/leads'
+    | '/notifications'
     | '/reports'
     | '/settings'
     | '/tasks'
@@ -400,6 +411,7 @@ export interface FileRouteTypes {
     | '/_workspace/dashboard'
     | '/_workspace/deals'
     | '/_workspace/leads'
+    | '/_workspace/notifications'
     | '/_workspace/reports'
     | '/_workspace/settings'
     | '/_workspace/tasks'
@@ -574,6 +586,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof WorkspaceLeadsRouteImport
       parentRoute: typeof WorkspaceRoute
     }
+    '/_workspace/notifications': {
+      id: '/_workspace/notifications'
+      path: '/notifications'
+      fullPath: '/notifications'
+      preLoaderRoute: typeof WorkspaceNotificationsRouteImport
+      parentRoute: typeof WorkspaceRoute
+    }
     '/_workspace/reports': {
       id: '/_workspace/reports'
       path: '/reports'
@@ -692,6 +711,7 @@ interface WorkspaceRouteChildren {
   WorkspaceDashboardRoute: typeof WorkspaceDashboardRoute
   WorkspaceDealsRoute: typeof WorkspaceDealsRoute
   WorkspaceLeadsRoute: typeof WorkspaceLeadsRoute
+  WorkspaceNotificationsRoute: typeof WorkspaceNotificationsRoute
   WorkspaceReportsRoute: typeof WorkspaceReportsRoute
   WorkspaceSettingsRoute: typeof WorkspaceSettingsRoute
   WorkspaceTasksRoute: typeof WorkspaceTasksRoute
@@ -709,6 +729,7 @@ const WorkspaceRouteChildren: WorkspaceRouteChildren = {
   WorkspaceDashboardRoute: WorkspaceDashboardRoute,
   WorkspaceDealsRoute: WorkspaceDealsRoute,
   WorkspaceLeadsRoute: WorkspaceLeadsRoute,
+  WorkspaceNotificationsRoute: WorkspaceNotificationsRoute,
   WorkspaceReportsRoute: WorkspaceReportsRoute,
   WorkspaceSettingsRoute: WorkspaceSettingsRoute,
   WorkspaceTasksRoute: WorkspaceTasksRoute,

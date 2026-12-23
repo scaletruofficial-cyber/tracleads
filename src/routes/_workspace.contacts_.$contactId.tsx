@@ -4,6 +4,7 @@ import { Building2, Pencil, SearchX, Trash2 } from "lucide-react";
 import { useState } from "react";
 import { toast } from "sonner";
 
+import { RecordActivity } from "@/components/activity/record-activity";
 import { ConfirmDialog } from "@/components/app/confirm-dialog";
 import { EmptyState } from "@/components/app/empty-state";
 import { ErrorState } from "@/components/app/error-state";
@@ -192,6 +193,8 @@ function ContactDetailPage() {
       </div>
 
       {can("deals.view") ? <RelatedDeals contactId={contact.id} /> : null}
+
+      <RecordActivity kind="contact" id={contact.id} />
 
       <ConfirmDialog
         open={deleting}

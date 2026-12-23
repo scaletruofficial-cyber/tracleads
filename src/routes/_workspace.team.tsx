@@ -1,9 +1,10 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { MailPlus, Users, X } from "lucide-react";
+import { Link2, MailPlus, Users, X } from "lucide-react";
 import { useState, type FormEvent } from "react";
 import { toast } from "sonner";
 
+import { CopyLink } from "@/components/app/copy-link";
 import { EmptyState } from "@/components/app/empty-state";
 import { ErrorState } from "@/components/app/error-state";
 import { PageHeader } from "@/components/app/page-header";
@@ -53,6 +54,7 @@ function TeamPage() {
   const manage = can("team.manage");
   const queryClient = useQueryClient();
   const [inviteOpen, setInviteOpen] = useState(false);
+  const [linkFor, setLinkFor] = useState<{ email: string; link: string } | null>(null);
   const members = useTeamMembers(!loading && can("team.view"));
   const invites = useQuery({
     queryKey: ["team-invites"],
@@ -68,6 +70,11 @@ function TeamPage() {
       toast.success("Team member updated");
     },
     onError: (e) => toast.error(teamError(e)),
+  });
+  const getLink = useMutation({
+    mutationFn: (i: Invite) => api<{ inviteLink: string }>(`/team/invites/${i.id}/link`, { method: "POST" }).then((r) => ({ email: i.email, link: r.inviteLink })),
+    onSuccess: (r) => setLinkFor(r),
+    onError: (e) => toast.error(errorMessage(e)),
   });
   const cancelInvite = useMutation({
     mutationFn: (id: string) => api(`/team/invites/${id}`, { method: "DELETE" }),
@@ -115,17 +122,35 @@ function TeamPage() {
                   <p className="truncate font-medium text-foreground">{i.email}</p>
                   <p className="text-sm text-muted-foreground">{roleLabel(i.role)} · Expires {formatDate(i.expiresAt)}</p>
                 </div>
-                <Button variant="ghost" size="sm" onClick={() => cancelInvite.mutate(i.id)} disabled={cancelInvite.isPending}>
-                  <X />
-                  Cancel
-                </Button>
+                <div className="flex items-center gap-1">
+                  <Button variant="ghost" size="sm" onClick={() => getLink.mutate(i)} disabled={getLink.isPending}>
+                    <Link2 />
+                    Copy link
+                  </Button>
+                  <Button variant="ghost" size="sm" onClick={() => cancelInvite.mutate(i.id)} disabled={cancelInvite.isPending}>
+                    <X />
+                    Cancel
+                  </Button>
+                </div>
               </li>
             ))}
           </ul>
         </section>
       ) : null}
 
-      {manage ? <InviteDialog open={inviteOpen} onOpenChange={setInviteOpen} /> : null}
+      {manage ? <InviteDialog open={inviteOpen} onOpenChange={setInviteOpen} onCreated={setLinkFor} /> : null}
+      <Dialog open={linkFor !== null} onOpenChange={(o) => !o && setLinkFor(null)}>
+        <DialogContent>
+          <DialogHeader>
+            <DialogTitle>Invitation link</DialogTitle>
+            <DialogDescription>Send this link to {linkFor?.email}. It works once and expires in 7 days. Copying it again creates a new link and replaces this one.</DialogDescription>
+          </DialogHeader>
+          {linkFor ? <CopyLink link={linkFor.link} label="Invitation link" /> : null}
+          <DialogFooter>
+            <Button type="button" onClick={() => setLinkFor(null)}>Done</Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
     </div>
   );
 }
@@ -161,16 +186,17 @@ function MemberRow({ member, isSelf, manage, pending, onChange }: { member: Team
   );
 }
 
-function InviteDialog({ open, onOpenChange }: { open: boolean; onOpenChange: (o: boolean) => void }) {
+function InviteDialog({ open, onOpenChange, onCreated }: { open: boolean; onOpenChange: (o: boolean) => void; onCreated: (v: { email: string; link: string }) => void }) {
   const queryClient = useQueryClient();
   const [email, setEmail] = useState("");
   const [role, setRole] = useState<Role>("sales_agent");
   const [error, setError] = useState("");
   const mutation = useMutation({
-    mutationFn: () => api("/team/invites", { method: "POST", body: { email: email.trim(), role } }),
-    onSuccess: async () => {
+    mutationFn: () => api<{ emailSent: boolean; inviteLink: string }>("/team/invites", { method: "POST", body: { email: email.trim(), role } }),
+    onSuccess: async (res) => {
       await queryClient.invalidateQueries({ queryKey: ["team-invites"] });
-      toast.success(`Invitation sent to ${email.trim()}`);
+      toast.success(res.emailSent ? `Invitation emailed to ${email.trim()}` : "Invitation created. Copy the link to share it.");
+      onCreated({ email: email.trim(), link: res.inviteLink });
       setEmail("");
       onOpenChange(false);
     },
@@ -188,7 +214,7 @@ function InviteDialog({ open, onOpenChange }: { open: boolean; onOpenChange: (o:
         <form onSubmit={submit} noValidate className="space-y-4">
           <DialogHeader>
             <DialogTitle>Invite a teammate</DialogTitle>
-            <DialogDescription>We'll email them a link to join your workspace.</DialogDescription>
+            <DialogDescription>Creates a link for them to join your workspace. You'll be able to copy it next.</DialogDescription>
           </DialogHeader>
           <div className="space-y-1.5">
             <Label htmlFor="invite-email">Email</Label>
@@ -207,7 +233,7 @@ function InviteDialog({ open, onOpenChange }: { open: boolean; onOpenChange: (o:
           </div>
           <DialogFooter>
             <Button type="button" variant="secondary" onClick={() => onOpenChange(false)} disabled={mutation.isPending}>Cancel</Button>
-            <Button type="submit" disabled={mutation.isPending}>{mutation.isPending ? "Sending…" : "Send invitation"}</Button>
+            <Button type="submit" disabled={mutation.isPending}>{mutation.isPending ? "Creating…" : "Create invitation"}</Button>
           </DialogFooter>
         </form>
       </DialogContent>

@@ -1,8 +1,9 @@
 import { Link, useNavigate } from "@tanstack/react-router";
-import { Bell, LogOut, Menu, Settings, User } from "lucide-react";
+import { LogOut, Menu, Settings, User } from "lucide-react";
 import { useQueryClient } from "@tanstack/react-query";
 
 import { SearchInput } from "@/components/app/search-input";
+import { NotificationBell } from "@/components/notifications/notification-bell";
 import { Button } from "@/components/ui/button";
 import {
   DropdownMenu,
@@ -12,7 +13,6 @@ import {
   DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
-import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 import { useWorkspace } from "@/contexts/workspace";
 import { useAuth } from "@/contexts/auth";
 
@@ -59,24 +59,7 @@ export function AppHeader({ title, context, onOpenNav }: AppHeaderProps) {
         aria-label="Search"
       />
 
-      <Popover>
-        <PopoverTrigger asChild>
-          <Button variant="tertiary" size="icon-sm" aria-label="Notifications">
-            <Bell />
-          </Button>
-        </PopoverTrigger>
-        <PopoverContent align="end" className="w-80 p-0">
-          <div className="border-b border-border px-4 py-3">
-            <p className="text-label text-foreground">Notifications</p>
-          </div>
-          <div className="px-4 py-8 text-center">
-            <p className="text-label text-foreground">You're all caught up</p>
-            <p className="mt-1 text-sm text-muted-foreground">
-              New leads, task reminders and deal updates will appear here.
-            </p>
-          </div>
-        </PopoverContent>
-      </Popover>
+      <NotificationBell />
 
       <DropdownMenu>
         <DropdownMenuTrigger

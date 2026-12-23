@@ -4,6 +4,7 @@ import { Pencil, Plus, SearchX, Trash2 } from "lucide-react";
 import { useState } from "react";
 import { toast } from "sonner";
 
+import { RecordActivity } from "@/components/activity/record-activity";
 import { ConfirmDialog } from "@/components/app/confirm-dialog";
 import { EmptyState } from "@/components/app/empty-state";
 import { ErrorState } from "@/components/app/error-state";
@@ -219,6 +220,8 @@ function CompanyDetailPage() {
       ) : null}
 
       {can("deals.view") ? <RelatedDeals companyId={company.id} /> : null}
+
+      <RecordActivity kind="company" id={company.id} />
 
       {can("contacts.edit") ? <AddContactSheet open={adding} onOpenChange={setAdding} companyId={company.id} /> : null}
       <ConfirmDialog

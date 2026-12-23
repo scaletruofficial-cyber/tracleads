@@ -4,6 +4,7 @@ import { Pencil, SearchX, Sparkles, Trash2 } from "lucide-react";
 import { useState } from "react";
 import { toast } from "sonner";
 
+import { RecordActivity } from "@/components/activity/record-activity";
 import { ConfirmDialog } from "@/components/app/confirm-dialog";
 import { EmptyState } from "@/components/app/empty-state";
 import { ErrorState } from "@/components/app/error-state";
@@ -159,7 +160,7 @@ function LeadDetailPage() {
               </dl>
             </section>
           )}
-          {/* TODO: follow-up history — not available in the Tracleads API yet. */}
+          <RecordActivity kind="lead" id={lead.id} variant="card" />
         </div>
 
         <aside className="space-y-6">
